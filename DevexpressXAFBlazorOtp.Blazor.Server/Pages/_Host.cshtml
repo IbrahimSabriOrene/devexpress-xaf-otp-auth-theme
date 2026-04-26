@@ -1,0 +1,45 @@
+@page "/"
+@namespace DevexpressXAFBlazorOtp.Blazor.Server
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using DevExpress.ExpressApp.Blazor.Components
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- meta name="theme-color" content="#000000" -->
+    <title>DevexpressXAFBlazorOtp</title>
+    <base href="~/" />
+    <component type="typeof(BootstrapThemeLink)" render-mode="Static" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <component type="typeof(SplashScreen)"
+               render-mode="Static"
+               param-ImagePath='"images/SplashScreen.svg"'
+               param-ContentType="typeof(DevexpressXAFBlazorOtp.Blazor.Server.Components.GlassSplashContent)" />
+
+    <link href="_content/DevExpress.ExpressApp.Blazor/styles.css" asp-append-version="true" rel="stylesheet" />
+    <link href="css/site.css" rel="stylesheet" />
+    <!-- Uncomment this link to enable CSS isolation. For more information, refer to the following topic: https://learn.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation -->
+    <!-- <link href="DevexpressXAFBlazorOtp.Blazor.Server.styles.css" rel="stylesheet"> -->
+
+    <app class="d-none">
+        <component type="typeof(App)" render-mode="Server" />
+    </app>
+
+    <component type="typeof(AlertsHandler)" render-mode="Server" />
+
+    <div id="blazor-error-ui">
+        <component type="typeof(BlazorError)" render-mode="Static" />
+    </div>
+
+    <script src="_framework/blazor.server.js"></script>
+    <script src="js/glass-theme.js"></script>
+</body>
+</html>

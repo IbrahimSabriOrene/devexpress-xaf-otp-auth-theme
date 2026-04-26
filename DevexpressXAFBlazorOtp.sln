@@ -1,0 +1,52 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37111.16
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevexpressXAFBlazorOtp.Module", "DevexpressXAFBlazorOtp.Module\DevexpressXAFBlazorOtp.Module.csproj", "{C21F28AC-E0F5-776B-A742-FFB1F8074A87}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevexpressXAFBlazorOtp.WebApi", "DevexpressXAFBlazorOtp.WebApi\DevexpressXAFBlazorOtp.WebApi.csproj", "{59E4CAE7-4CED-8D1F-0BBD-1CE9C69049D5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevexpressXAFBlazorOtp.Blazor.Server", "DevexpressXAFBlazorOtp.Blazor.Server\DevexpressXAFBlazorOtp.Blazor.Server.csproj", "{7EFDC729-6760-56C8-1328-7299C105BF16}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevexpressXAFBlazorOtp.E2E.Tests", "DevexpressXAFBlazorOtp.E2E.Tests\DevexpressXAFBlazorOtp.E2E.Tests.csproj", "{36746448-CB0E-8C33-DA7F-2E7F3900AE4C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		EasyTest|Any CPU = EasyTest|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C21F28AC-E0F5-776B-A742-FFB1F8074A87}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C21F28AC-E0F5-776B-A742-FFB1F8074A87}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C21F28AC-E0F5-776B-A742-FFB1F8074A87}.EasyTest|Any CPU.ActiveCfg = EasyTest|Any CPU
+		{C21F28AC-E0F5-776B-A742-FFB1F8074A87}.EasyTest|Any CPU.Build.0 = EasyTest|Any CPU
+		{C21F28AC-E0F5-776B-A742-FFB1F8074A87}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C21F28AC-E0F5-776B-A742-FFB1F8074A87}.Release|Any CPU.Build.0 = Release|Any CPU
+		{59E4CAE7-4CED-8D1F-0BBD-1CE9C69049D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{59E4CAE7-4CED-8D1F-0BBD-1CE9C69049D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{59E4CAE7-4CED-8D1F-0BBD-1CE9C69049D5}.EasyTest|Any CPU.ActiveCfg = EasyTest|Any CPU
+		{59E4CAE7-4CED-8D1F-0BBD-1CE9C69049D5}.EasyTest|Any CPU.Build.0 = EasyTest|Any CPU
+		{59E4CAE7-4CED-8D1F-0BBD-1CE9C69049D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{59E4CAE7-4CED-8D1F-0BBD-1CE9C69049D5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7EFDC729-6760-56C8-1328-7299C105BF16}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7EFDC729-6760-56C8-1328-7299C105BF16}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7EFDC729-6760-56C8-1328-7299C105BF16}.EasyTest|Any CPU.ActiveCfg = EasyTest|Any CPU
+		{7EFDC729-6760-56C8-1328-7299C105BF16}.EasyTest|Any CPU.Build.0 = EasyTest|Any CPU
+		{7EFDC729-6760-56C8-1328-7299C105BF16}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7EFDC729-6760-56C8-1328-7299C105BF16}.Release|Any CPU.Build.0 = Release|Any CPU
+		{36746448-CB0E-8C33-DA7F-2E7F3900AE4C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{36746448-CB0E-8C33-DA7F-2E7F3900AE4C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{36746448-CB0E-8C33-DA7F-2E7F3900AE4C}.EasyTest|Any CPU.ActiveCfg = EasyTest|Any CPU
+		{36746448-CB0E-8C33-DA7F-2E7F3900AE4C}.EasyTest|Any CPU.Build.0 = EasyTest|Any CPU
+		{36746448-CB0E-8C33-DA7F-2E7F3900AE4C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{36746448-CB0E-8C33-DA7F-2E7F3900AE4C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5F00F3CA-FCCC-4BF4-8068-DA09C07E394F}
+	EndGlobalSection
+EndGlobal

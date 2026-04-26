@@ -1,0 +1,90 @@
+@using DevExpress.ExpressApp
+@using DevExpress.ExpressApp.Blazor
+@using DevExpress.ExpressApp.Blazor.Components
+@using DevExpress.ExpressApp.Blazor.Components.Models
+@using DevExpress.ExpressApp.Blazor.Templates
+@using DevexpressXAFBlazorOtp.Blazor.Server.Templates
+@using Microsoft.JSInterop
+
+@inherits FrameTemplateComponentBase<GlassMainFormTemplate>
+
+<div id="main-window-template-component" class="glass-app-shell glass-shell-root">
+    <SkipToMainContentLink />
+    <div class="glass-shell-background"></div>
+
+    <ComponentModelObserver ComponentModel="@FrameTemplate.NavigateBackActionControl.ButtonModel">
+        <div class="glass-chrome">
+        <header class="glass-topbar header @DetailViewHeaderClass @NavigateBackActionHeaderClass">
+            <div class="glass-topbar-left">
+                <div class="glass-brand">
+                    <span class="glass-brand-dot"></span>
+                    <span class="glass-brand-title">DevExpress OTP</span>
+                </div>
+            </div>
+            <div class="glass-topbar-center">
+                @if(!FrameTemplate.IsTabbedMdi) {
+                    @FrameTemplate.NavigateBackActionControl.GetComponentContent()
+                }
+                <div class="glass-breadcrumbs" role="heading" aria-level="1">
+                    <ViewCaptionComponent WindowCaption="@FrameTemplate" />
+                </div>
+            </div>
+            <div class="glass-topbar-right">
+                <SizeModeContainer>
+                    @FrameTemplate.HeaderToolbar.GetComponentContent()
+                </SizeModeContainer>
+                <div class="glass-user-zone">
+                    @FrameTemplate.AccountComponent.GetComponentContent()
+                </div>
+            </div>
+        </header>
+        </div>
+    </ComponentModelObserver>
+
+    <XafErrorBoundary>
+        <div class="glass-workspace">
+            <aside class="glass-sidebar">
+                @FrameTemplate.ShowNavigationItemActionControl.GetComponentContent()
+                <div class="glass-about-info">@((MarkupString)FrameTemplate.AboutInfoString)</div>
+            </aside>
+
+            @if(FrameTemplate.IsTabbedMdi) {
+                <main class="glass-main tabbed-mdi" role="main">
+                    <SizeModeContainer>
+                        <ComponentModelObserver ComponentModel="@FrameTemplate.TabsModel">
+                            @FrameTemplate.TabsModel.GetComponentContent()
+                        </ComponentModelObserver>
+                    </SizeModeContainer>
+                </main>
+            }
+            else {
+                <main id="main-view-content" class="glass-main @ViewKindClass" role="main" tabindex="-1">
+                    <SizeModeContainer>
+                        <XafErrorBoundary>
+                            <section class="glass-toolbar-host">@FrameTemplate.Toolbar.GetComponentContent()</section>
+                            <section class="glass-content-host">
+                                <ViewSiteComponent ViewHolder="@FrameTemplate" />
+                            </section>
+                        </XafErrorBoundary>
+                    </SizeModeContainer>
+                </main>
+            }
+        </div>
+    </XafErrorBoundary>
+</div>
+
+@code {
+    public static RenderFragment Create(GlassMainFormTemplate template) =>
+        @<GlassShell FrameTemplate="@template" />;
+
+    private string DetailViewHeaderClass => FrameTemplate.View is DetailView ? "xaf-detail-view-header" : string.Empty;
+    private string ViewKindClass => FrameTemplate.View is ListView ? "glass-list-view" : FrameTemplate.View is DetailView ? "glass-detail-view" : "glass-generic-view";
+    private string NavigateBackActionHeaderClass => FrameTemplate.NavigateBackActionControl.Visible ? "xaf-show-navigate-back-action" : string.Empty;
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if(firstRender) {
+            // Required by XAF to initialize shell interactions.
+            await JSRuntime.InvokeVoidAsync("xaf.initApplicationWindowTemplate");
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+}

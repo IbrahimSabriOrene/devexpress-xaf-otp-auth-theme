@@ -1,0 +1,1199 @@
+html, body {
+    height: 100%;
+}
+
+app {
+    display: block;
+    height: 100%;
+}
+
+.header-logo {
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask: url('../images/Logo.svg');
+    mask: url('../images/Logo.svg');
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    width: 28px;
+    height: 24px;
+}
+
+#blazor-error-ui {
+    background: inherit;
+    bottom: 0;
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: 100001;
+}
+
+/* Stack the whole chrome (header + in-DOM popovers like the account menu) above `.glass-workspace`, which is a
+   later DOM sibling. Otherwise the main/tabs region paints on top in the vertical overlap and steals clicks. */
+#main-window-template-component .glass-chrome {
+    position: relative;
+    z-index: 10000;
+}
+
+/* Tab strip close (XAF): keep hit-target above scroll chrome / any accidental overlay stacking. */
+#main-window-template-component .glass-main.tabbed-mdi .xaf-close-tab-button,
+#main-window-template-component .glass-main.tabbed-mdi .dxbl-tabs-close-button,
+#main-window-template-component .glass-main.tabbed-mdi .xaf-tab-header-template-clickable {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 2;
+}
+
+/* Glass top bar: shell header is always `site.css`; keep a self-contained “fresh” card even if glass-theme isn’t on. */
+#main-window-template-component .glass-topbar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 14px 14px 10px;
+    padding: 10px 18px 10px 16px;
+    min-height: 54px;
+    border-radius: 14px;
+    overflow: visible;
+    isolation: isolate;
+    box-shadow:
+        0 8px 32px rgba(2, 8, 23, 0.42),
+        0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+
+#main-window-template-component .glass-topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border: 1px solid rgba(171, 198, 255, 0.28);
+    background: linear-gradient(155deg, rgba(24, 38, 70, 0.94) 0%, rgba(10, 20, 42, 0.9) 55%, rgba(8, 16, 34, 0.92) 100%);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+#main-window-template-component .glass-topbar > * {
+    position: relative;
+    z-index: 1;
+}
+
+#main-window-template-component .glass-topbar-left,
+#main-window-template-component .glass-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#main-window-template-component .glass-topbar-center {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#main-window-template-component .glass-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px 2px 0;
+}
+
+#main-window-template-component .glass-brand-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: linear-gradient(145deg, #7eb6ff, #3b82f6);
+    box-shadow:
+        0 0 0 3px rgba(59, 130, 246, 0.3),
+        0 0 20px rgba(59, 130, 246, 0.35);
+}
+
+#main-window-template-component .glass-brand-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #e7eeff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    white-space: nowrap;
+}
+
+#main-window-template-component .glass-breadcrumbs,
+#main-window-template-component .glass-breadcrumbs .xaf-caption,
+#main-window-template-component .glass-breadcrumbs .dxbl-text {
+    color: #f0f4ff !important;
+    font-weight: 600;
+    font-size: 1.06rem;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+}
+
+#main-window-template-component .glass-breadcrumbs {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#main-window-template-component .glass-topbar .glass-topbar-right .dxbl-toolbar,
+#main-window-template-component .glass-topbar .glass-topbar-right .dxbl-btn-standalone,
+#main-window-template-component .glass-topbar .glass-topbar-right .dxbl-btn {
+    border-radius: 10px;
+}
+
+/* Custom logon page for DevexpressXAFBlazorOtp */
+.devx-otp-logon-page {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    overflow: hidden;
+}
+
+.devx-otp-logon-background {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(1200px 700px at -5% -10%, rgba(59, 130, 246, 0.45), transparent 60%),
+        radial-gradient(900px 550px at 105% 10%, rgba(14, 165, 233, 0.35), transparent 60%),
+        radial-gradient(1000px 700px at 50% 120%, rgba(99, 102, 241, 0.3), transparent 65%),
+        linear-gradient(135deg, #020617 0%, #0f172a 45%, #111827 100%);
+}
+
+.devx-otp-logon-card {
+    position: relative;
+    z-index: 1;
+    width: 470px;
+    max-width: 100%;
+    border-radius: 22px;
+    padding: 30px 30px 24px;
+    background: var(--glass-bg-solid, rgba(20, 24, 40, 0.85));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.18));
+    box-shadow:
+        0 24px 50px rgba(2, 6, 23, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.devx-otp-logon-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.devx-otp-logon-logo-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    box-shadow: 0 0 0 6px rgba(96, 165, 250, 0.2);
+}
+
+.devx-otp-logon-brand-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: 0.2px;
+}
+
+.devx-otp-logon-brand-subtitle {
+    font-size: 12px;
+    color: rgba(226, 232, 240, 0.9);
+}
+
+.devx-otp-logon-headline {
+    font-size: 29px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 8px;
+    letter-spacing: 0.2px;
+}
+
+.devx-otp-logon-description {
+    font-size: 14px;
+    color: rgba(226, 232, 240, 0.92);
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.devx-otp-logon-viewsite,
+.devx-otp-logon-toolbar {
+    width: 100%;
+}
+
+.devx-otp-logon-viewsite .dxbl-fl,
+.devx-otp-logon-viewsite .dxbl-fl-ctrl,
+.devx-otp-logon-toolbar .dxbl-toolbar,
+.devx-otp-logon-toolbar .dxbl-btn-toolbar,
+.devx-otp-logon-toolbar .dxbl-btn-group {
+    width: 100% !important;
+}
+
+.devx-otp-logon-viewsite .xaf-caption,
+.devx-otp-logon-viewsite label {
+    color: rgba(241, 245, 249, 0.95) !important;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.2px;
+}
+
+.devx-otp-logon-viewsite .dxbl-text-edit,
+.devx-otp-logon-viewsite input.dxbl-edit-input {
+    border-radius: 12px !important;
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.18)) !important;
+    background: var(--glass-bg, rgba(255, 255, 255, 0.08)) !important;
+    color: #f8fafc !important;
+    min-height: 42px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.devx-otp-logon-viewsite .dxbl-text-edit:focus-within,
+.devx-otp-logon-viewsite input.dxbl-edit-input:focus {
+    border-color: rgba(96, 165, 250, 0.9) !important;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2) !important;
+}
+
+.devx-otp-logon-toolbar .dxbl-btn,
+.devx-otp-logon-toolbar .xaf-primary-toolbar-btn {
+    width: 100% !important;
+    border-radius: 12px !important;
+    min-height: 44px !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    border: 1px solid rgba(96, 165, 250, 0.8) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 24px rgba(29, 78, 216, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.devx-otp-logon-toolbar .dxbl-btn:hover,
+.devx-otp-logon-toolbar .xaf-primary-toolbar-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(29, 78, 216, 0.42);
+    filter: brightness(1.05);
+}
+
+.devx-otp-logon-toolbar .dxbl-btn:active,
+.devx-otp-logon-toolbar .xaf-primary-toolbar-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.3);
+}
+
+.devx-otp-logon-toolbar .dxbl-btn span,
+.devx-otp-logon-toolbar .xaf-primary-toolbar-btn span {
+    color: #fff !important;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.devx-otp-middle-text-separator {
+    text-align: center;
+    color: rgba(203, 213, 225, 0.9);
+    font-size: 12px;
+    margin: 10px 0;
+}
+
+.devx-otp-logon-footer {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(203, 213, 225, 0.45);
+    font-size: 12px;
+    color: rgba(226, 232, 240, 0.95);
+    line-height: 1.6;
+}
+
+.devx-otp-logon-footer a {
+    color: #93c5fd;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.devx-otp-logon-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .devx-otp-logon-card {
+        width: 100%;
+        padding: 24px 20px 18px;
+        border-radius: 18px;
+    }
+
+    .devx-otp-logon-headline {
+        font-size: 24px;
+    }
+}
+
+/* Preserve DevExpress checkbox internals from broad theme input rules. */
+.glass-main .dxbl-checkbox .dxbl-checkbox-check-element input[type="checkbox"],
+.glass-main .dxbl-checkbox .dxbl-checkbox-check-element input[type="radio"],
+.glass-content-host .dxbl-checkbox .dxbl-checkbox-check-element input[type="checkbox"],
+.glass-content-host .dxbl-checkbox .dxbl-checkbox-check-element input[type="radio"],
+#main-window-template-component .dxbl-checkbox .dxbl-checkbox-check-element input[type="checkbox"],
+#main-window-template-component .dxbl-checkbox .dxbl-checkbox-check-element input[type="radio"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Custom XAF splash screen content (param-ContentType). */
+/* Default SplashScreen also renders a .loading-caption; we use our own title in GlassSplashContent. */
+.loading-caption {
+    display: none !important;
+}
+
+.devx-glass-splash-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.devx-glass-splash-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(1100px 700px at 0% -10%, #244a88 0%, transparent 62%),
+        radial-gradient(900px 600px at 100% 110%, #623086 0%, transparent 62%),
+        linear-gradient(145deg, #060c19 0%, #0f1a31 50%, #151d33 100%);
+}
+
+.devx-glass-splash-content {
+    width: min(540px, calc(100vw - 32px));
+    border-radius: 24px;
+    border: 1px solid rgba(171, 198, 255, 0.3);
+    background: rgba(15, 27, 50, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    padding: 30px 30px 24px;
+    text-align: center;
+}
+
+.devx-glass-splash-indicator {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.devx-glass-splash-ring {
+    position: absolute;
+    border-radius: 999px;
+    animation: devx-glass-splash-spin 1.1s linear infinite;
+}
+
+.devx-glass-splash-ring-outer {
+    inset: 0;
+    border: 4px solid rgba(96, 165, 250, 0.2);
+    border-top-color: rgba(96, 165, 250, 0.95);
+}
+
+.devx-glass-splash-ring-inner {
+    inset: 14px;
+    border: 3px solid rgba(125, 211, 252, 0.24);
+    border-right-color: rgba(125, 211, 252, 0.95);
+    animation-direction: reverse;
+    animation-duration: 1.6s;
+}
+
+.devx-glass-splash-logo {
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+    border-radius: 999px;
+    background: #fff;
+    padding: 8px;
+    box-shadow: 0 10px 24px rgba(2, 6, 23, 0.3);
+}
+
+.devx-glass-splash-title {
+    color: #f4f8ff;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.devx-glass-splash-author {
+    margin-top: 10px;
+    color: #c2d3f8;
+    font-size: 14px;
+}
+
+.devx-glass-splash-author a {
+    color: #9dccff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.devx-glass-splash-author a:hover {
+    color: #cde4ff;
+    text-decoration: underline;
+}
+
+@keyframes devx-glass-splash-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .devx-glass-splash-ring {
+        animation: none;
+    }
+}
+
+/* Custom in-app loading indicator styling. */
+body.glass-busy .xaf-loading-indicator,
+body.glass-busy .dxbl-loading-panel,
+body.glass-busy .dxbl-wait-indicator {
+    position: relative;
+    border-radius: 14px !important;
+    border: 1px solid rgba(171, 198, 255, 0.35) !important;
+    background: rgba(15, 27, 50, 0.78) !important;
+    color: #eef4ff !important;
+    box-shadow: 0 16px 32px rgba(1, 8, 21, 0.35) !important;
+}
+
+body.glass-busy .xaf-loading-indicator::after,
+body.glass-busy .dxbl-loading-panel::after,
+body.glass-busy .dxbl-wait-indicator::after {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-left: 10px;
+    vertical-align: text-bottom;
+    border-radius: 999px;
+    border: 3px solid rgba(147, 197, 253, 0.35);
+    border-top-color: rgba(147, 197, 253, 1);
+    animation: devx-glass-splash-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.glass-busy .xaf-loading-indicator::after,
+    body.glass-busy .dxbl-loading-panel::after,
+    body.glass-busy .dxbl-wait-indicator::after {
+        animation: none;
+    }
+}
+
+/* Sidebar / navigation (glass shell)
+   Runtime index (typical): dxbl-accordion, dxbl-accordion-group, dxbl-accordion-item, dxbl-accordion-item-content,
+   dxbl-accordion-items-container, xaf-nav-item, xaf-navigation-link-click-area.
+   For a full replacement UI (e.g. DxMenu instead of DxAccordion), see:
+   https://docs.devexpress.com/eXpressAppFramework/403452 (custom template + CustomShowNavigationItemActionControl)
+   and https://docs.devexpress.com/eXpressAppFramework/112617 (access DxAccordionAdapter / customize control). */
+
+/* Accordion: leaf rows are often `a.dxbl-accordion-item-content`. DevExpress sets hover/selected via custom properties
+   (--dxbl-accordion-group-item-hover-bg → --DS-color-surface-neutral-default-hovered), not plain `background` on parents.
+   Override tokens here so hover is a subtle glass tint, not a light-theme surface wash. */
+#main-window-template-component .glass-sidebar .dxbl-accordion {
+    --dxbl-accordion-group-item-default-color: #dbeafe;
+    --dxbl-accordion-group-item-default-bg: transparent;
+    --dxbl-accordion-group-item-hover-bg: rgba(255, 255, 255, 0.08);
+    --dxbl-accordion-group-item-hover-color: #f8fafc;
+    --dxbl-accordion-group-item-selected-bg: rgba(59, 130, 246, 0.45);
+    --dxbl-accordion-group-item-selected-color: #f0f7ff;
+    --dxbl-accordion-group-header-default-bg: transparent;
+    --dxbl-accordion-group-header-default-color: #e0e7ff;
+    --dxbl-accordion-group-header-hover-bg: rgba(255, 255, 255, 0.06);
+    --dxbl-accordion-group-header-hover-color: #f1f5ff;
+    --dxbl-accordion-group-header-selected-bg: rgba(255, 255, 255, 0.04);
+    --dxbl-accordion-group-header-selected-color: #f8fafc;
+}
+
+#main-window-template-component .glass-sidebar .dxbl-accordion-item,
+#main-window-template-component .glass-sidebar .dxbl-treeview-node,
+#main-window-template-component .glass-sidebar .dxbl-nav-menu-item {
+    color: #dbeafe !important;
+}
+
+#main-window-template-component .glass-sidebar .dxbl-accordion-items-container .dxbl-accordion-item-content .dxbl-text,
+#main-window-template-component .glass-sidebar .dxbl-accordion-items-container .dxbl-accordion-item-content a,
+#main-window-template-component .glass-sidebar .dxbl-accordion-items-container .dxbl-accordion-item-content .xaf-image {
+    color: #dbeafe !important;
+    text-decoration: none !important;
+}
+
+/* No “panel wash” on hover: category / accordion row stays visually quiet (avoids big white/bright block). */
+#main-window-template-component .glass-sidebar .dxbl-accordion-item:hover,
+#main-window-template-component .glass-sidebar .dxbl-treeview-node:hover,
+#main-window-template-component .glass-sidebar .dxbl-nav-menu-item:hover,
+#main-window-template-component .glass-sidebar .dxbl-accordion .dxbl-accordion-group:hover > .dxbl-accordion-group-header,
+#main-window-template-component .glass-sidebar .dxbl-accordion .dxbl-accordion-group-header .dxbl-accordion-item-content:hover,
+#main-window-template-component .glass-sidebar .dxbl-accordion .dxbl-accordion-item:not(.xaf-nav-item):hover,
+#main-window-template-component .glass-sidebar .dxbl-accordion .dxbl-group.dxbl-accordion-group > .dxbl-expandable-container:hover {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+}
+
+#main-window-template-component .glass-sidebar .dxbl-accordion-item.dxbl-state-selected,
+#main-window-template-component .glass-sidebar .dxbl-treeview-node.dxbl-state-selected,
+#main-window-template-component .glass-sidebar .dxbl-nav-menu-item.dxbl-state-selected {
+    color: #f0f6ff !important;
+    background: rgba(37, 99, 235, 0.25) !important;
+}
+
+/* Expanded “Default” group header — legible, no hover color block required */
+#main-window-template-component .glass-sidebar .dxbl-accordion-group.dxbl-active > .dxbl-accordion-group-header .dxbl-accordion-item-content,
+#main-window-template-component .glass-sidebar .dxbl-accordion-group.dxbl-active > .dxbl-accordion-group-header .dxbl-accordion-item-content * {
+    color: #f1f5ff !important;
+    text-decoration: none !important;
+}
+
+/* Selected leaf nav: stable contrast (blue tint + light text). */
+#main-window-template-component .glass-sidebar .xaf-nav-item.dxbl-active,
+#main-window-template-component .glass-sidebar .xaf-nav-item.dxbl-active > a,
+#main-window-template-component .glass-sidebar .xaf-nav-item.dxbl-active .xaf-navigation-link-click-area,
+#main-window-template-component .glass-sidebar .xaf-nav-item.dxbl-active > a .xaf-action {
+    background: rgba(59, 130, 246, 0.45) !important;
+    color: #f0f7ff !important;
+    text-decoration: none !important;
+    border-radius: 8px;
+}
+
+#main-window-template-component .glass-sidebar .xaf-nav-item.dxbl-active *,
+#main-window-template-component .glass-sidebar .xaf-nav-item.dxbl-active .xaf-navigation-link-click-area * {
+    color: #f0f7ff !important;
+    text-decoration: none !important;
+}
+
+#main-window-template-component .glass-sidebar .xaf-nav-item.dxbl-active .xaf-image {
+    color: #f0f7ff !important;
+}
+
+/* Unselected link hover: optional subtle local highlight only (not whole sidebar container). */
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active):hover .xaf-navigation-link-click-area,
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active):hover .xaf-navigation-link-click-area * {
+    color: #ffffff !important;
+}
+
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active):hover .xaf-navigation-link-click-area {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-radius: 8px;
+}
+
+/* Hard readability guard for non-selected nav rows (current screenshot issue). */
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active),
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active) .xaf-navigation-link-click-area,
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active) .dxbl-text,
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active) .dxbl-accordion-item-text-container,
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active) .xaf-image {
+    color: #dbeafe !important;
+}
+
+/* FINAL: prevent DevExpress standalone button hover from painting white in sidebar nav links. */
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active) .xaf-navigation-link-click-area.dxbl-btn-standalone:hover,
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active) .xaf-navigation-link-click-area.dxbl-btn-standalone.dxbl-active,
+#main-window-template-component .glass-sidebar .xaf-nav-item:not(.dxbl-active) .xaf-navigation-link-click-area.dxbl-btn-standalone:active {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+}
+
+/* Data grid: when not using the Theme Switcher "Glass Theme" item, `css/glass-theme.css` is not loaded, so
+   `dxbl-grid` keeps Fluent --dxbl-grid-* → light surfaces. Override tokens to match the glass shell
+   (see runtime `runtime_content_core_min_css_file` ~9486–9558, 10862–11080). */
+#main-window-template-component .glass-main .dxbl-grid {
+    --dxbl-grid-bg: rgba(12, 22, 44, 0.92);
+    --dxbl-grid-color: #e7eeff;
+    --dxbl-grid-border-color: rgba(171, 198, 255, 0.24);
+    --dxbl-grid-fixed-column-border-color: rgba(147, 197, 253, 0.35);
+    --dxbl-grid-header-bg: rgba(20, 34, 62, 0.96);
+    --dxbl-grid-header-color: #f1f5ff;
+    --dxbl-grid-footer-bg: rgba(20, 34, 62, 0.94);
+    --dxbl-grid-footer-color: #e7eeff;
+    --dxbl-grid-group-footer-bg: rgba(18, 30, 54, 0.92);
+    --dxbl-grid-group-footer-color: #e7eeff;
+    --dxbl-grid-row-bg: rgba(12, 22, 44, 0.92);
+    --dxbl-grid-hover-bg: rgba(121, 164, 255, 0.14);
+    --dxbl-grid-hover-color: #ffffff;
+    --dxbl-grid-selected-hover-bg: rgba(59, 130, 246, 0.3);
+    --dxbl-grid-selection-bg: rgba(59, 130, 246, 0.32);
+    --dxbl-grid-selection-color: #f8fafc;
+    --dxbl-grid-focus-bg: rgba(37, 99, 235, 0.5);
+    --dxbl-grid-focus-color: #f8fafc;
+    --dxbl-grid-focus-frame-color: rgba(147, 197, 253, 0.9);
+    --dxbl-grid-selection-focus-dark-bg: rgba(29, 78, 216, 0.55);
+    --dxbl-grid-selection-focus-dark-color: #f8fafc;
+    --dxbl-grid-selection-focus-dark-hover-bg: rgba(37, 99, 235, 0.48);
+    --dxbl-grid-touch-bg: rgba(59, 130, 246, 0.22);
+    --dxbl-grid-touch-color: #f1f5ff;
+    --dxbl-grid-edit-row-bg: rgba(59, 130, 246, 0.2);
+    --dxbl-grid-edit-row-color: #f8fafc;
+    --dxbl-grid-expand-btn-color: #c7d2fe;
+    --dxbl-grid-expand-btn-hover-bg: rgba(255, 255, 255, 0.1);
+    --dxbl-grid-expand-btn-hover-color: #ffffff;
+    --dxbl-grid-highlighted-text-bg: rgba(250, 204, 21, 0.22);
+    --dxbl-grid-highlighted-text-color: #fffbeb;
+}
+
+/* Pager lives inside the grid and uses its own --dxbl-pager-* tokens (runtime ~8529+). */
+#main-window-template-component .glass-main .dxbl-grid .dxbl-pager {
+    --dxbl-pager-btn-color: #e7eeff;
+    --dxbl-pager-btn-bg: rgba(24, 36, 64, 0.65);
+    --dxbl-pager-btn-border-color: rgba(171, 198, 255, 0.22);
+    --dxbl-pager-btn-hover-color: #ffffff;
+    --dxbl-pager-btn-hover-bg: rgba(255, 255, 255, 0.1);
+    --dxbl-pager-btn-active-color: #ffffff;
+    --dxbl-pager-btn-active-bg: rgba(255, 255, 255, 0.12);
+    --dxbl-pager-page-btn-color: #e7eeff;
+    --dxbl-pager-page-btn-bg: rgba(24, 36, 64, 0.65);
+    --dxbl-pager-page-btn-border-color: rgba(171, 198, 255, 0.2);
+    --dxbl-pager-page-btn-hover-bg: rgba(255, 255, 255, 0.1);
+    --dxbl-pager-page-btn-hover-color: #ffffff;
+    --dxbl-pager-page-btn-active-color: #ffffff;
+    --dxbl-pager-page-btn-active-bg: rgba(255, 255, 255, 0.1);
+    --dxbl-pager-active-page-btn-bg: rgba(59, 130, 246, 0.45);
+    --dxbl-pager-active-page-btn-color: #f8fafc;
+    --dxbl-pager-active-page-btn-border-color: rgba(171, 198, 255, 0.35);
+    --dxbl-pager-page-edit-bg: rgba(16, 28, 52, 0.95);
+    --dxbl-pager-page-edit-color: #e7eeff;
+    --dxbl-pager-page-edit-text-color: #e7eeff;
+}
+
+/* Extra header fallback if a thead row omits .dxbl-grid-header-row in markup variants. */
+#main-window-template-component .glass-main .dxbl-grid .dxbl-grid-table > thead > tr > th:not(.dxbl-grid-empty-cell) {
+    background-color: var(--dxbl-grid-header-bg) !important;
+    color: var(--dxbl-grid-header-color) !important;
+}
+
+/* Grid column “Filter” menu: rendered in `dxbl-popup-root` (not under .glass-main), so it still uses
+   Fluent --dxbl-popups-* / --dxbl-list-box-*. Target the host class from runtime ~11729–11874, ~12414–12462, ~6733+. */
+.dxbl-dropdown.dxbl-grid-filter-menu-dropdown-root {
+    --dxbl-dropdown-bg: rgba(14, 26, 48, 0.97);
+    --dxbl-dropdown-color: #e7eeff;
+    --dxbl-dropdown-border-color: rgba(171, 198, 255, 0.3);
+    --dxbl-dropdown-box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    --dxbl-dropdown-header-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-header-color: #f1f5ff;
+    --dxbl-dropdown-body-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-body-color: #e7eeff;
+    --dxbl-dropdown-footer-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-footer-color: #e7eeff;
+    --dxbl-list-box-bg: rgba(8, 16, 34, 0.95);
+    --dxbl-list-box-color: #e7eeff;
+    --dxbl-list-box-border-color: rgba(171, 198, 255, 0.18);
+    --dxbl-list-box-item-bg: rgba(8, 16, 34, 0.5);
+    --dxbl-list-box-item-color: #e7eeff;
+    --dxbl-list-box-item-hover-bg: rgba(121, 164, 255, 0.16);
+    --dxbl-list-box-item-hover-color: #ffffff;
+    --dxbl-list-box-item-selected-bg: rgba(59, 130, 246, 0.42);
+    --dxbl-list-box-item-selected-color: #f8fafc;
+    --dxbl-list-box-item-selected-hover-bg: rgba(59, 130, 246, 0.5);
+    --dxbl-list-box-item-selected-hover-color: #ffffff;
+    --dxbl-list-box-item-multi-selected-bg: rgba(59, 130, 246, 0.28);
+    --dxbl-list-box-item-multi-selected-color: #eef4ff;
+    --dxbl-list-box-item-multi-selected-hover-bg: rgba(59, 130, 246, 0.36);
+    --dxbl-list-box-item-multi-selected-hover-color: #ffffff;
+    --dxbl-list-box-header-bg: rgba(18, 30, 54, 0.95);
+    --dxbl-list-box-header-color: #f1f5ff;
+    --dxbl-list-box-focus-frame-color: rgba(147, 197, 253, 0.85);
+    --dxbl-list-box-item-border-color: rgba(171, 198, 255, 0.2);
+    --dxbl-list-box-empty-data-text-color: rgba(199, 210, 254, 0.75);
+}
+
+/* `dxbl-list-box` redefines all --dxbl-list-box-* on the host (~6733 in runtime), so inherited vars from
+   the dropdown above do not apply. Repeat tokens on the list box that lives in the filter menu body. */
+.dxbl-dropdown.dxbl-grid-filter-menu-dropdown-root .dxbl-grid-filter-menu-values-view .dxbl-list-box,
+.dxbl-dropdown.dxbl-grid-filter-menu-dropdown-root .dxbl-dropdown-body .dxbl-list-box {
+    --dxbl-list-box-bg: rgba(8, 16, 34, 0.95);
+    --dxbl-list-box-color: #e7eeff;
+    --dxbl-list-box-border-color: rgba(171, 198, 255, 0.18);
+    --dxbl-list-box-readonly-bg: rgba(12, 22, 44, 0.85);
+    --dxbl-list-box-disabled-bg: rgba(6, 12, 24, 0.75);
+    --dxbl-list-box-disabled-color: rgba(199, 210, 254, 0.45);
+    --dxbl-list-box-item-bg: rgba(8, 16, 34, 0.45);
+    --dxbl-list-box-item-color: #e7eeff;
+    --dxbl-list-box-item-border-color: rgba(171, 198, 255, 0.2);
+    --dxbl-list-box-item-hover-bg: rgba(121, 164, 255, 0.16);
+    --dxbl-list-box-item-hover-color: #ffffff;
+    --dxbl-list-box-item-selected-bg: rgba(59, 130, 246, 0.42);
+    --dxbl-list-box-item-selected-color: #f8fafc;
+    --dxbl-list-box-item-selected-hover-bg: rgba(59, 130, 246, 0.5);
+    --dxbl-list-box-item-selected-hover-color: #ffffff;
+    --dxbl-list-box-item-selected-disabled-bg: rgba(30, 58, 120, 0.45);
+    --dxbl-list-box-item-selected-disabled-color: rgba(241, 245, 255, 0.55);
+    --dxbl-list-box-item-multi-selected-bg: rgba(59, 130, 246, 0.28);
+    --dxbl-list-box-item-multi-selected-color: #eef4ff;
+    --dxbl-list-box-item-multi-selected-disabled-bg: rgba(30, 58, 120, 0.4);
+    --dxbl-list-box-item-multi-selected-disabled-color: rgba(224, 231, 255, 0.55);
+    --dxbl-list-box-item-multi-selected-hover-bg: rgba(59, 130, 246, 0.36);
+    --dxbl-list-box-item-multi-selected-hover-color: #ffffff;
+    --dxbl-list-box-item-disabled-bg: rgba(6, 12, 24, 0.75);
+    --dxbl-list-box-item-disabled-color: rgba(199, 210, 254, 0.45);
+    --dxbl-list-box-header-bg: rgba(18, 30, 54, 0.95);
+    --dxbl-list-box-header-color: #f1f5ff;
+    --dxbl-list-box-focus-frame-color: rgba(147, 197, 253, 0.85);
+    --dxbl-list-box-empty-data-text-color: rgba(199, 210, 254, 0.75);
+    --dxbl-list-box-highlighted-text-color: #fff8e6;
+    --dxbl-list-box-highlighted-text-bg: rgba(250, 204, 21, 0.2);
+    background-color: var(--dxbl-list-box-bg);
+    color: var(--dxbl-list-box-color);
+}
+
+/* Filter “search” row uses `.dxbl-text-edit` on a light surface by default. */
+.dxbl-dropdown.dxbl-grid-filter-menu-dropdown-root .dxbl-list-box .dxbl-list-box-search-container .dxbl-text-edit,
+.dxbl-dropdown.dxbl-grid-filter-menu-dropdown-root .dxbl-list-box .dxbl-list-box-search-container dxbl-input-editor.dxbl-text-edit {
+    --dxbl-text-edit-bg: rgba(255, 255, 255, 0.07);
+    --dxbl-text-edit-color: #e7eeff;
+    --dxbl-text-edit-border-color: rgba(171, 198, 255, 0.28);
+    --dxbl-text-edit-underline-color: rgba(147, 197, 253, 0.45);
+    --dxbl-text-edit-placeholder-color: rgba(199, 210, 254, 0.55);
+    --dxbl-text-edit-btn-color: #c7d2fe;
+    --dxbl-text-edit-btn-hovered-bg: rgba(255, 255, 255, 0.1);
+    --dxbl-text-edit-close-btn-bg: transparent;
+    --dxbl-text-edit-close-btn-color: #c7d2fe;
+    --dxbl-text-edit-close-btn-hovered-bg: rgba(255, 255, 255, 0.1);
+    --dxbl-text-edit-close-btn-hovered-color: #ffffff;
+}
+
+/* “Select all” row uses a hard light border token in Fluent — soften for glass. */
+.dxbl-dropdown.dxbl-grid-filter-menu-dropdown-root
+    .dxbl-grid-filter-menu-dropdown
+    > .dxbl-dropdown-body
+    > .dxbl-grid-filter-menu-values-view
+    > .dxbl-checkbox {
+    border-bottom-color: rgba(171, 198, 255, 0.22) !important;
+}
+
+/* Footer: secondary vs primary without fighting DevExpress state layers. */
+.dxbl-dropdown.dxbl-grid-filter-menu-dropdown-root .dxbl-grid-filter-menu-dropdown > .dxbl-dropdown-footer .dxbl-btn:not(.dxbl-btn-style-contained) {
+    background: rgba(22, 36, 64, 0.92) !important;
+    color: #e7eeff !important;
+    border: 1px solid rgba(171, 198, 255, 0.28) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+
+.dxbl-dropdown.dxbl-grid-filter-menu-dropdown-root .dxbl-grid-filter-menu-dropdown > .dxbl-dropdown-footer .dxbl-btn.dxbl-btn-style-contained {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(96, 165, 250, 0.75) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28) !important;
+}
+
+/* Toolbar “item list” (e.g. Export: CSV / XLS / …): `dxbl-itemlist-dropdown` in `dxbl-popup-root` shares
+   .dxbl-dropdown token layout (runtime ~12414+). `dxbl-toolbar-dropdown` menu items set --dxbl-btn-hover-bg from
+   DS tokens (runtime ~18440–18448) — must override with a longer selector. */
+dxbl-popup-root .dxbl-itemlist-dropdown,
+.dxbl-itemlist-dropdown {
+    --dxbl-dropdown-bg: rgba(14, 26, 48, 0.97);
+    --dxbl-dropdown-color: #e7eeff;
+    --dxbl-dropdown-border-color: rgba(171, 198, 255, 0.3);
+    --dxbl-dropdown-box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    --dxbl-dropdown-header-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-header-color: #f1f5ff;
+    --dxbl-dropdown-body-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-body-color: #e7eeff;
+    --dxbl-dropdown-footer-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-footer-color: #e7eeff;
+}
+
+dxbl-popup-root .dxbl-itemlist-dropdown .dxbl-toolbar-dropdown,
+.dxbl-itemlist-dropdown .dxbl-toolbar-dropdown {
+    --dxbl-toolbar-separator-border-color: rgba(171, 198, 255, 0.2);
+    --dxbl-toolbar-dropdown-btn-focus-outline-color: rgba(147, 197, 253, 0.85);
+}
+
+.dxbl-itemlist-dropdown .dxbl-toolbar-dropdown .dxbl-toolbar-dropdown-item .dxbl-toolbar-menu-item .dxbl-dropdown-item.dxbl-btn,
+.dxbl-itemlist-dropdown .dxbl-toolbar-dropdown .dxbl-toolbar-dropdown-item .dxbl-toolbar-menu-item .dxbl-dropdown-item.dxbl-btn-split > .dxbl-btn {
+    --dxbl-btn-text-color: #e7eeff;
+    --dxbl-btn-outline-color: rgba(199, 210, 254, 0.55);
+    --dxbl-btn-secondary-color: #dbeafe;
+    --dxbl-btn-hover-bg: rgba(121, 164, 255, 0.16);
+    --dxbl-btn-active-bg: rgba(121, 164, 255, 0.24);
+    --dxbl-btn-border-color: transparent;
+    --dxbl-btn-bg: transparent;
+    color: #e7eeff;
+}
+
+.dxbl-itemlist-dropdown .dxbl-toolbar-dropdown .dxbl-toolbar-menu-item .dxbl-btn .dxbl-image,
+.dxbl-itemlist-dropdown .dxbl-toolbar-dropdown .xaf-toolbar-item-icon,
+.dxbl-itemlist-dropdown .dxbl-toolbar-dropdown .xaf-image {
+    color: #c7d2fe;
+}
+
+/* Combo/tag (etc.) list popup: `dxbl-dropdown` in `dxbl-popup-root` uses Fluent --dxbl-popups-*; body + `dxbl-list-box`
+   still default to a white list (runtime ~12414+ shell, ~6733+ list). Grid filter uses a dedicated host class — skip. */
+dxbl-popup-root .dxbl-dropdown:not(.dxbl-grid-filter-menu-dropdown-root) {
+    --dxbl-dropdown-bg: rgba(14, 26, 48, 0.97);
+    --dxbl-dropdown-color: #e7eeff;
+    --dxbl-dropdown-border-color: rgba(171, 198, 255, 0.3);
+    --dxbl-dropdown-box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    --dxbl-dropdown-header-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-header-color: #f1f5ff;
+    --dxbl-dropdown-body-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-body-color: #e7eeff;
+    --dxbl-dropdown-footer-bg: rgba(10, 20, 40, 0.98);
+    --dxbl-dropdown-footer-color: #e7eeff;
+}
+
+/* `dxbl-list-box` re-applies all --dxbl-list-box-* on its host (runtime ~6733+); repeat glass tokens for portaled list. */
+dxbl-popup-root .dxbl-dropdown:not(.dxbl-grid-filter-menu-dropdown-root) .dxbl-list-box,
+dxbl-popup-root .dxbl-dropdown:not(.dxbl-grid-filter-menu-dropdown-root) .dxbl-list-box-render-container {
+    --dxbl-list-box-bg: rgba(8, 16, 34, 0.95);
+    --dxbl-list-box-color: #e7eeff;
+    --dxbl-list-box-border-color: rgba(171, 198, 255, 0.18);
+    --dxbl-list-box-readonly-bg: rgba(12, 22, 44, 0.85);
+    --dxbl-list-box-disabled-bg: rgba(6, 12, 24, 0.75);
+    --dxbl-list-box-disabled-color: rgba(199, 210, 254, 0.45);
+    --dxbl-list-box-item-bg: rgba(8, 16, 34, 0.45);
+    --dxbl-list-box-item-color: #e7eeff;
+    --dxbl-list-box-item-border-color: rgba(171, 198, 255, 0.2);
+    --dxbl-list-box-item-hover-bg: rgba(121, 164, 255, 0.16);
+    --dxbl-list-box-item-hover-color: #ffffff;
+    --dxbl-list-box-item-selected-bg: rgba(59, 130, 246, 0.42);
+    --dxbl-list-box-item-selected-color: #f8fafc;
+    --dxbl-list-box-item-selected-hover-bg: rgba(59, 130, 246, 0.5);
+    --dxbl-list-box-item-selected-hover-color: #ffffff;
+    --dxbl-list-box-item-selected-disabled-bg: rgba(30, 58, 120, 0.45);
+    --dxbl-list-box-item-selected-disabled-color: rgba(241, 245, 255, 0.55);
+    --dxbl-list-box-item-multi-selected-bg: rgba(59, 130, 246, 0.28);
+    --dxbl-list-box-item-multi-selected-color: #eef4ff;
+    --dxbl-list-box-item-multi-selected-disabled-bg: rgba(30, 58, 120, 0.4);
+    --dxbl-list-box-item-multi-selected-disabled-color: rgba(224, 231, 255, 0.55);
+    --dxbl-list-box-item-multi-selected-hover-bg: rgba(59, 130, 246, 0.36);
+    --dxbl-list-box-item-multi-selected-hover-color: #ffffff;
+    --dxbl-list-box-item-disabled-bg: rgba(6, 12, 24, 0.75);
+    --dxbl-list-box-item-disabled-color: rgba(199, 210, 254, 0.45);
+    --dxbl-list-box-header-bg: rgba(18, 30, 54, 0.95);
+    --dxbl-list-box-header-color: #f1f5ff;
+    --dxbl-list-box-focus-frame-color: rgba(147, 197, 253, 0.85);
+    --dxbl-list-box-empty-data-text-color: rgba(199, 210, 254, 0.75);
+    --dxbl-list-box-highlighted-text-color: #fff8e6;
+    --dxbl-list-box-highlighted-text-bg: rgba(250, 204, 21, 0.2);
+    background-color: var(--dxbl-list-box-bg);
+    color: var(--dxbl-list-box-color);
+}
+
+/* Optional filter row inside the same list (typed search in combo/tag popup). */
+dxbl-popup-root .dxbl-dropdown:not(.dxbl-grid-filter-menu-dropdown-root) .dxbl-list-box .dxbl-list-box-search-container .dxbl-text-edit,
+dxbl-popup-root
+    .dxbl-dropdown:not(.dxbl-grid-filter-menu-dropdown-root)
+    .dxbl-list-box
+    .dxbl-list-box-search-container
+    dxbl-input-editor.dxbl-text-edit {
+    --dxbl-text-edit-bg: rgba(255, 255, 255, 0.07);
+    --dxbl-text-edit-color: #e7eeff;
+    --dxbl-text-edit-border-color: rgba(171, 198, 255, 0.28);
+    --dxbl-text-edit-underline-color: rgba(147, 197, 253, 0.45);
+    --dxbl-text-edit-placeholder-color: rgba(199, 210, 254, 0.55);
+    --dxbl-text-edit-btn-color: #c7d2fe;
+    --dxbl-text-edit-btn-hovered-bg: rgba(255, 255, 255, 0.1);
+    --dxbl-text-edit-close-btn-bg: transparent;
+    --dxbl-text-edit-close-btn-color: #c7d2fe;
+    --dxbl-text-edit-close-btn-hovered-bg: rgba(255, 255, 255, 0.1);
+    --dxbl-text-edit-close-btn-hovered-color: #ffffff;
+}
+
+/* Form combo (DxComboBox): `dxbl-combo-box` can render the chevron in `.dxbl-btn-group-right` *next to* `.dxbl-text-edit`.
+   That strip is not `.dxbl-text-edit > .dxbl-btn-group`, so it keeps default Fluent grays. The host name is also
+   `dxbl-combo-box` while older CSS often targeted `.dxbl-combobox` only (see `css/glass-theme.css`). */
+#main-window-template-component .glass-main dxbl-combo-box,
+#main-window-template-component .glass-main .dxbl-combobox {
+    --dxbl-text-edit-bg: rgba(255, 255, 255, 0.07);
+    --dxbl-text-edit-color: #e7eeff;
+    --dxbl-text-edit-border-color: rgba(171, 198, 255, 0.28);
+    --dxbl-text-edit-underline-color: rgba(147, 197, 253, 0.45);
+    --dxbl-text-edit-placeholder-color: rgba(199, 210, 254, 0.55);
+    --dxbl-text-edit-btn-bg: rgba(255, 255, 255, 0.07);
+    --dxbl-text-edit-btn-hovered-bg: rgba(255, 255, 255, 0.12);
+    --dxbl-text-edit-btn-color: #c7d2fe;
+    --dxbl-text-edit-btn-hover-color: #ffffff;
+    --dxbl-text-edit-close-btn-bg: transparent;
+    --dxbl-text-edit-close-btn-hovered-bg: rgba(255, 255, 255, 0.1);
+}
+
+#main-window-template-component .glass-main dxbl-combo-box > .dxbl-btn-group.dxbl-btn-group-right,
+#main-window-template-component .glass-main .dxbl-combobox > .dxbl-btn-group.dxbl-btn-group-right {
+    /* Match the field surface; avoid an extra full border (`.dxbl-text-edit` already draws the control outline). */
+    background-color: var(--dxbl-text-edit-btn-bg) !important;
+    box-sizing: border-box;
+}
+
+#main-window-template-component .glass-main dxbl-combo-box > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn,
+#main-window-template-component .glass-main .dxbl-combobox > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn {
+    --dxbl-btn-bg: transparent;
+    --dxbl-btn-hover-bg: var(--dxbl-text-edit-btn-hovered-bg);
+    --dxbl-btn-color: var(--dxbl-text-edit-btn-color);
+    --dxbl-btn-hover-color: var(--dxbl-text-edit-btn-hover-color);
+    --dxbl-btn-border-color: transparent;
+    --dxbl-btn-active-border-color: transparent;
+    --dxbl-btn-border-width: 0;
+    --dxbl-btn-box-shadow: none;
+}
+
+/* `css/glass-theme.css` styles `.glass-main input { border, background, box-shadow, … }` (editors block ~275+).
+   DevExpress already paints chrome on `.dxbl-text-edit` / combo host; that rule adds a second “inner input” frame
+   (notably for `div.dxbl-text-edit-template` > `div.xaf-combobox-item` > `input.dxbl-text-edit-input`). Strip it. */
+#main-window-template-component .glass-main .dxbl-text-edit .dxbl-text-edit-input,
+#main-window-template-component .glass-main .dxbl-text-edit textarea,
+#main-window-template-component .glass-main dxbl-combo-box .dxbl-text-edit-input,
+#main-window-template-component .glass-main .dxbl-date-edit .dxbl-text-edit-input,
+#main-window-template-component .glass-main .dxbl-spin-edit .dxbl-text-edit-input,
+#main-window-template-component .glass-main .dxbl-tag-box .dxbl-text-edit-input,
+#main-window-template-component .glass-main .xaf-combobox-item {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+#main-window-template-component .glass-main .dxbl-text-edit .dxbl-text-edit-input:focus,
+#main-window-template-component .glass-main .dxbl-text-edit .dxbl-text-edit-input:focus-visible,
+#main-window-template-component .glass-main dxbl-combo-box .dxbl-text-edit-input:focus,
+#main-window-template-component .glass-main dxbl-combo-box .dxbl-text-edit-input:focus-visible,
+#main-window-template-component .glass-main .xaf-combobox-item .dxbl-text-edit-input:focus,
+#main-window-template-component .glass-main .xaf-combobox-item .dxbl-text-edit-input:focus-visible {
+    box-shadow: none !important;
+    outline: none;
+}
+
+/* Fix search editor icon area and white-corner leaks. */
+/* Full-text search in toolbar: classes sit on the same host (dxbl-input-editor), not a nested .dxbl-text-edit. */
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch {
+    /* Match embedded buttons to field (avoids “seam” next to clear/search). */
+    --dxbl-text-edit-btn-bg: transparent;
+    --dxbl-text-edit-close-btn-bg: transparent;
+    --dxbl-text-edit-close-btn-hovered-bg: rgba(255, 255, 255, 0.08);
+    border-radius: 12px !important;
+    /* Do not use overflow:hidden here: it clips the themed border/underline and fights DevExpress flex + ::after focus line. */
+}
+
+/* DevExpress draws BOTH a bottom border color and a :focus-within::after “underline” — looks like a double line; hide the extra pseudo for this action only. */
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit.dxbl-focused::after,
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit:focus-within::after,
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit:has(:focus)::after,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-focused::after,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch:focus-within::after,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch:has(:focus)::after {
+    content: none !important;
+    display: none !important;
+}
+
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit,
+#main-window-template-component .dxbl-grid-search-box,
+#main-window-template-component .dxbl-search-box {
+    --dxbl-text-edit-btn-bg: transparent;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit input,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit input,
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit input[type="search"],
+#main-window-template-component .dxbl-search-box .dxbl-text-edit input[type="search"] {
+    background: transparent !important;
+}
+
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit input,
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit .dxbl-text-edit-input,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch input,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch .dxbl-text-edit-input {
+    background: transparent !important;
+}
+
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit > .dxbl-btn,
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit > .dxbl-btn,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #f59e0b !important;
+}
+
+/* Keep search action button consistent in glass toolbar/search editors. */
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit > .dxbl-btn-group.dxbl-btn-group-right,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit > .dxbl-btn-group.dxbl-btn-group-right {
+    margin-inline-start: 4px;
+    padding-inline-end: 2px;
+    background: transparent !important;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    overflow: hidden !important;
+}
+
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group.dxbl-btn-group-right,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group.dxbl-btn-group-right,
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn,
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn .dxbl-btn-icon,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn .dxbl-btn-icon {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group.dxbl-btn-group-right,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group.dxbl-btn-group-right {
+    margin-inline-start: 4px;
+    padding-inline-end: 2px;
+    background: transparent !important;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    overflow: visible;
+}
+
+/* Clip icon bitmap only on the XAF search action (not the clear button). */
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn.dxbl-text-edit-btn.xaf-action .dxbl-btn-icon,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn.dxbl-text-edit-btn.xaf-action .dxbl-btn-icon,
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn.dxbl-text-edit-btn.xaf-action .xaf-toolbar-item-icon,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group.dxbl-btn-group-right > .dxbl-btn.dxbl-text-edit-btn.xaf-action .xaf-toolbar-item-icon {
+    display: block;
+    border-radius: 6px;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    border-radius: 9px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    margin: 0;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action:hover,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action:hover {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(245, 158, 11, 0.34) !important;
+    color: #fbbf24 !important;
+}
+
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action:focus-visible,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action:focus-visible {
+    outline: 2px solid rgba(245, 158, 11, 0.5);
+    outline-offset: 1px;
+}
+
+#main-window-template-component .parametrized-action-wrapper.xaf-action-fulltextsearch.dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action .xaf-toolbar-item-icon,
+#main-window-template-component dxbl-input-editor.parametrized-action-wrapper.xaf-action-fulltextsearch > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action .xaf-toolbar-item-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    border-radius: 9px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    margin: 0;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action:hover,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action:hover {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(245, 158, 11, 0.34) !important;
+    color: #fbbf24 !important;
+}
+
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action:focus-visible,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action:focus-visible {
+    outline: 2px solid rgba(245, 158, 11, 0.5);
+    outline-offset: 1px;
+}
+
+#main-window-template-component .dxbl-grid-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action .xaf-toolbar-item-icon,
+#main-window-template-component .dxbl-search-box .dxbl-text-edit > .dxbl-btn-group > .dxbl-btn.dxbl-text-edit-btn.xaf-action .xaf-toolbar-item-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* Account/user zone glass-theme alignment. */
+#main-window-template-component .account-button.dxbl-btn {
+    color: #d3e3ff !important;
+    background: rgba(17, 31, 57, 0.55) !important;
+    border: 1px solid rgba(125, 164, 235, 0.35) !important;
+}
+
+#main-window-template-component .account-button.dxbl-btn:hover,
+#main-window-template-component .account-button.dxbl-btn:focus-visible {
+    color: #ffffff !important;
+    background: rgba(33, 60, 110, 0.75) !important;
+    border-color: rgba(147, 197, 253, 0.65) !important;
+}
+
+#main-window-template-component .account-main .account-main-inner {
+    color: #d9e8ff !important;
+    background: linear-gradient(180deg, rgba(18, 30, 55, 0.98), rgba(11, 22, 43, 0.98)) !important;
+    border: 1px solid rgba(128, 167, 238, 0.35) !important;
+    box-shadow: 0 16px 28px rgba(1, 8, 22, 0.45) !important;
+}
+
+#main-window-template-component .account-main .account-main-inner .user-name-title,
+#main-window-template-component .account-main .account-main-inner .user-name {
+    color: #e8f2ff !important;
+}
+
+#main-window-template-component .account-main .account-main-inner .account-separator {
+    border-color: rgba(147, 197, 253, 0.22) !important;
+}
+
+#main-window-template-component .account-main .account-main-inner .dxbl-btn {
+    color: #d2e4ff !important;
+    border-color: rgba(120, 161, 235, 0.35) !important;
+    background: rgba(59, 130, 246, 0.09) !important;
+}
+
+#main-window-template-component .account-main .account-main-inner .dxbl-btn:hover {
+    color: #f8fbff !important;
+    border-color: rgba(147, 197, 253, 0.55) !important;
+    background: rgba(59, 130, 246, 0.2) !important;
+}
+
+#main-window-template-component .account-main .account-main-inner .dxbl-btn.log-off,
+#main-window-template-component .account-main .account-main-inner .dxbl-btn.log-off .dxbl-btn-caption {
+    color: #fecaca !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    background: rgba(127, 29, 29, 0.24) !important;
+}

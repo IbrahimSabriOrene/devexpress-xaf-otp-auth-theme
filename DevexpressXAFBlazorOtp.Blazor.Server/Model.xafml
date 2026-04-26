@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application>
+  <Options UIType="TabbedMDI"
+         RestoreTabbedMdiLayout="True"
+         ShowTabImage="True"
+         VirtualScrollingEnabled="True">
+  </Options>
+  <NavigationItems NavigationStyle="Accordion">
+  </NavigationItems>
+  <Views>
+    <ListView Id="ApplicationUser_ListView" CustomCSSClassName="glass-model-list-view" />
+    <DetailView Id="ApplicationUser_DetailView" CustomCSSClassName="glass-model-detail-view" />
+  </Views>
+</Application>

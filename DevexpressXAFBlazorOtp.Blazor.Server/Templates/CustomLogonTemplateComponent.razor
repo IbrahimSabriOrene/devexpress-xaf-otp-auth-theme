@@ -1,0 +1,74 @@
+@using DevExpress.ExpressApp.Blazor
+@using DevExpress.ExpressApp.Blazor.Components
+@using DevExpress.ExpressApp.Blazor.Templates
+@using DevExpress.ExpressApp.Utils
+@using DevexpressXAFBlazorOtp.Blazor.Server.Templates
+
+@inherits FrameTemplateComponentBase<CustomLogonTemplate>
+@implements IDisposable
+
+<div id="logon-template-component" class="devx-otp-logon-page">
+    <div class="devx-otp-logon-background"></div>
+    <div class="devx-otp-logon-card">
+        <div class="devx-otp-logon-brand">
+            <div class="devx-otp-logon-logo-dot"></div>
+            <div class="devx-otp-logon-brand-text">
+                <div class="devx-otp-logon-brand-title">Devexpress OTP</div>
+                <div class="devx-otp-logon-brand-subtitle">XAF Blazor Demo</div>
+            </div>
+        </div>
+
+        <div class="devx-otp-logon-headline">Secure sign-in</div>
+        <div class="devx-otp-logon-description">
+            Enter your credentials and continue with one-time password verification.
+        </div>
+
+        <SizeModeContainer>
+            <XafErrorBoundary>
+                @if(FrameTemplate.NeedLogonParameters) {
+                    <div class="devx-otp-logon-viewsite">
+                        <ViewSiteComponent ViewHolder="@FrameTemplate" />
+                    </div>
+                    <div class="devx-otp-logon-toolbar">
+                        @FrameTemplate.Toolbar.GetComponentContent()
+                    </div>
+                }
+                @if(FrameTemplate.NeedLogonParameters && ExternalAuthenticationAvailable) {
+                    <div class="devx-otp-middle-text-separator">@CaptionHelper.GetLocalizedText("Security/LoginPage", "ExternalAuthorizationActionSeparator")</div>
+                }
+                @if(ExternalAuthenticationAvailable) {
+                    @FrameTemplate.AdditionalToolbar.GetComponentContent()
+                }
+            </XafErrorBoundary>
+        </SizeModeContainer>
+
+        <div class="devx-otp-logon-footer">
+            by <strong>Ibrahim Sabri Orene</strong><br />
+            Reach me via
+            <a href="https://www.linkedin.com/in/ibrahimorene" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    public static RenderFragment Create(CustomLogonTemplate logonWindowTemplate) =>
+        @<CustomLogonTemplateComponent FrameTemplate="@logonWindowTemplate" />;
+
+    private bool ExternalAuthenticationAvailable => FrameTemplate.ExternalAuthenticationSchemeCount > 0
+        && FrameTemplate.AdditionalToolbar.ContainsVisibleActionControl();
+
+    protected override void OnInitialized() {
+        base.OnInitialized();
+        FrameTemplate.AdditionalToolbar.VisibleChanged += AdditionalToolbar_VisibilityChanged;
+    }
+
+    private void AdditionalToolbar_VisibilityChanged(object sender, EventArgs e) {
+        InvokeAsync(StateHasChanged);
+    }
+
+    void IDisposable.Dispose() {
+        if(FrameTemplate is not null) {
+            FrameTemplate.AdditionalToolbar.VisibleChanged -= AdditionalToolbar_VisibilityChanged;
+        }
+    }
+}

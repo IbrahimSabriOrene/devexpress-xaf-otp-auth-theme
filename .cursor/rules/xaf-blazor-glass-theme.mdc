@@ -1,0 +1,417 @@
+---
+description: XAF Blazor Glass Theme — UI Customization, Known Bugs & Fixes
+alwaysApply: true
+---
+
+# XAF Blazor Glass Theme — Complete AI Editor Rule
+
+You are working on a DevExpress XAF ASP.NET Core Blazor application styled with a **glass morphism theme**. Follow every rule in this file for every task — theming, layout changes, bug fixes, and new features.
+
+**ALWAYS call `dxdocs_search` before answering any DevExpress-specific question.** Never rely on training-data memory for DevExpress APIs, CSS variable names, or component behavior — they change between versions.
+
+---
+
+## Technology Stack
+
+- ASP.NET Core Blazor Server
+- DevExpress XAF (eXpressAppFramework) — Fluent theme base
+- DevExpress Blazor component library (`DxGrid`, `DxAccordion`, `DxComboBox`, `DxCheckBox`, etc.)
+- Theme: custom Fluent clone registered via `DxResourceManager.RegisterTheme` + `AddFilePaths("css/glass-theme.css")`
+
+---
+
+## The Four Customization Layers (Use in Order)
+
+```
+1. CSS Variables (--dxds-*)       → Global theme tokens — always try this first
+2. CSS Classes + Model Editor     → Targeted per-element overrides
+3. Controllers (C#)               → Runtime access to component models
+4. Custom Templates (.razor)      → Full structural layout control — last resort
+```
+
+Only drop to a lower layer when the one above cannot reach the target.
+
+---
+
+## Glass Theme Token Reference
+
+All glass surfaces MUST use these tokens. Never write raw `rgba()` or `blur()` values inline.
+
+```css
+/* wwwroot/css/glass-theme.css */
+:root {
+    --glass-bg:           rgba(255, 255, 255, 0.08);
+    --glass-bg-hover:     rgba(255, 255, 255, 0.14);
+    --glass-bg-solid:     rgba(20, 24, 40, 0.85);   /* for popups — see KNOWN BUGS */
+    --glass-border:       rgba(255, 255, 255, 0.18);
+    --glass-blur:         blur(16px);
+    --glass-shadow:       0 8px 32px rgba(0, 0, 0, 0.24);
+    --glass-radius:       12px;
+    --glass-text:         rgba(255, 255, 255, 0.92);
+    --glass-text-muted:   rgba(255, 255, 255, 0.55);
+    --glass-check-bg:     rgba(255, 255, 255, 0.12);
+    --glass-check-border: rgba(255, 255, 255, 0.35);
+    --glass-check-tick:   rgba(255, 255, 255, 0.95);
+
+    /* Map to Fluent public API where possible */
+    --dxds-color-surface-primary-subdued-rest:   var(--glass-bg);
+    --dxds-color-surface-neutral-default-rest:   var(--glass-bg);
+}
+```
+
+---
+
+## UI Area CSS Targets
+
+### Navbar / Header Bar
+
+```css
+#main-window-template-component .header {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+}
+```
+
+### Sidebar / Navigation Panel
+
+XAF renders navigation as `DxAccordion` (default) or `DxTreeView`. Target:
+
+```css
+.nav-pane, .xaf-nav-pane {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-right: 1px solid var(--glass-border);
+}
+.nav-pane .dxbl-accordion-item { background: transparent; }
+.nav-pane .dxbl-accordion-item:hover { background: var(--glass-bg-hover); }
+```
+
+Access the navigation control in code via `DxAccordionAdapter` / `DxTreeViewAdapter` in a `WindowController`.
+
+### Grid / List Views
+
+```csharp
+// Controllers/GlassGridController.cs
+public class GlassGridController : ViewController<ListView> {
+    protected override void OnViewControlsCreated() {
+        base.OnViewControlsCreated();
+        if (View.Editor is DxGridListEditor editor)
+            editor.GridModel.CssClass += " glass-grid";
+    }
+}
+```
+
+```css
+.glass-grid {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--glass-radius);
+}
+.glass-grid .dxbl-grid-header-row { background: var(--glass-bg-hover) !important; }
+```
+
+### Detail View Groups
+
+In Model Editor: navigate to `YourObject_DetailView > Layout > Main > GroupName`, set `CustomCSSClassName = "glass-group"`. Then:
+
+```css
+.glass-group .dxbl-group {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--glass-radius);
+}
+.glass-group .dxbl-group-header { background: var(--glass-bg-hover); }
+```
+
+### Loading / Wait Indicators
+
+```css
+.glass-loader {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--glass-radius);
+}
+```
+
+XAF global indicator: `xaf.loadingIndicator.show()` / `ILoadingIndicatorProvider.Hold(reason)`.
+
+---
+
+## Custom Templates
+
+Templates to know:
+
+| Template Class | Controls | Register via |
+|---|---|---|
+| `ApplicationWindowTemplate` | Full app shell | `CreateDefaultTemplate` override |
+| `LogonWindowTemplate` | Login page | `CreateDefaultTemplate` override |
+| `DetailFormTemplate` | TabbedMDI tab content | `CreateDefaultTemplate` override |
+| `PopupWindowTemplate` | Popup dialogs | `CreateDefaultTemplate` override |
+
+Create templates via **Template Kit** (Visual Studio Add New Item). Key render slots in the `.razor`:
+- `@FrameTemplate.ShowNavigationItemActionControl` — sidebar nav
+- `@FrameTemplate.HeaderToolbar` — top action bar
+- `@FrameTemplate.AccountComponent` — profile/account area
+- `<ViewSiteComponent ViewHolder="@FrameTemplate" />` — current XAF View
+
+Register:
+```csharp
+protected override IFrameTemplate CreateDefaultTemplate(TemplateContext context) {
+    if (context == TemplateContext.ApplicationWindow)
+        return new GlassMainFormTemplate((IModelOptionsBlazor)Model.Options);
+    return base.CreateDefaultTemplate(context);
+}
+```
+
+### Custom Landing Page After Login
+
+1. Create a Razor component (`GlassLandingComponent.razor`) with full freedom — no XAF View constraints.
+2. In Model Editor: `Views > Add DashboardView`, add `ControlDetailItem`, set `ControlTypeName` to your component's fully qualified type name.
+3. Add a `NavigationItem` pointing to that view. Set as startup view.
+
+---
+
+## Navigation Control (Controller Access)
+
+```csharp
+public class GlassNavigationController : WindowController {
+    protected override void OnActivated() {
+        base.OnActivated();
+        Frame.GetController<ShowNavigationItemController>()
+             .ShowNavigationItemAction.CustomizeControl += OnCustomizeNav;
+    }
+    void OnCustomizeNav(object sender, CustomizeControlEventArgs e) {
+        if (e.Control is DxAccordionAdapter adapter)
+            adapter.ComponentModel.CssClass += " glass-nav";
+    }
+}
+```
+
+---
+
+## ⚠️ KNOWN BUGS — Glass Theme Incompatibilities
+
+### BUG 1: Dropdown / ComboBox Popups Appear Out-of-Bounds or Invisible
+
+**Root cause:** DevExpress popup-based components (`DxComboBox`, `DxTagBox`, `DxDateEdit`, `DxDropDown`, `DxPopup`, `DxFlyout`, `DxMessageBox`, `DxToast`, `DxWindow`) are **always rendered at the document root**, not inside their parent container. This is by design (documented). When any ancestor element has `backdrop-filter` applied, the browser creates a new **stacking context** — which clips or mispositions these root-rendered popups. The popup renders behind the blurred surface or in the wrong z-layer.
+
+**Symptoms:**
+- ComboBox/SelectBox dropdown opens but is hidden behind a glass panel
+- Font selector dropdowns appear clipped or invisible
+- Date pickers render outside the visible area
+- Any `DxDropDown`-based component appears "out of bounds" on glass surfaces
+
+**Fix — Remove `backdrop-filter` from stacking-context ancestors of popups:**
+
+The glass blur on panels must not create a stacking context that traps root-rendered popups. Use one of these strategies:
+
+**Strategy A — Isolate blur to a pseudo-element (preferred):**
+Apply `backdrop-filter` via `::before` pseudo-element instead of directly on the element. Pseudo-elements do not create a stacking context for sibling popups.
+
+```css
+/* Apply glass via pseudo-element to avoid stacking context */
+.glass-panel {
+    position: relative;
+    isolation: auto; /* do NOT use isolation: isolate */
+}
+.glass-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    background: var(--glass-bg);
+    border-radius: var(--glass-radius);
+    border: 1px solid var(--glass-border);
+    z-index: -1;
+    pointer-events: none;
+}
+```
+
+**Strategy B — Use `--glass-bg-solid` for containers that hold dropdowns:**
+When pseudo-element approach is not feasible, replace the transparent glass background with the semi-opaque solid fallback on containers that host ComboBox/CheckBox/form editors. This sacrifices the blur effect but preserves popup positioning.
+
+```css
+/* Containers with form editors — no backdrop-filter, use solid fallback */
+.glass-form-container {
+    background: var(--glass-bg-solid) !important;
+    /* NO backdrop-filter here */
+    border: 1px solid var(--glass-border);
+    border-radius: var(--glass-radius);
+    box-shadow: var(--glass-shadow);
+}
+```
+
+**Strategy C — Style the popup itself instead of its container:**
+Since popups render at document root, you CAN apply glass styles directly to them using their CSS class properties without stacking context issues.
+
+```css
+/* Target ComboBox dropdown panel — rendered at document root, safe to blur */
+.dxbl-dropdown-area,
+.dxbl-listbox-container {
+    background: var(--glass-bg-solid) !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--glass-radius) !important;
+    box-shadow: var(--glass-shadow) !important;
+}
+```
+
+Or via component property (Razor):
+```razor
+<DxComboBox ... DropDownCssClass="glass-dropdown" />
+```
+```css
+.glass-dropdown {
+    background: var(--glass-bg-solid) !important;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--glass-radius) !important;
+}
+```
+
+---
+
+### BUG 2: CheckBox Appears Invisible or Interactions Broken on Glass Surfaces
+
+**Root cause:** `DxCheckBox` renders its tick/border using `currentColor` and inherits text color. On glass panels with dark or semi-transparent backgrounds, the checkbox border becomes invisible (white on white, or transparent on transparent). The focus ring also disappears when the parent has `backdrop-filter` due to the same stacking context issue affecting focus-ring z-order.
+
+**Symptoms:**
+- Checkbox border is invisible on glass panels
+- Checkbox tick mark is not visible when checked
+- Focus ring does not appear on click/tab
+- Clicking the checkbox area has no visual response
+- In grid inline edit mode, checkboxes appear entirely missing
+
+**Fix:**
+
+```css
+/* Force visible checkbox borders and tick on glass backgrounds */
+.glass-panel .dxbl-checkbox,
+.glass-form-container .dxbl-checkbox {
+    --dxds-color-surface-neutral-default-rest: var(--glass-check-bg) !important;
+    --dxds-color-border-neutral-default-rest: var(--glass-check-border) !important;
+}
+
+/* Checked state — ensure tick is visible */
+.glass-panel .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element,
+.glass-form-container .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element {
+    color: var(--glass-check-tick) !important;
+    background-color: var(--dxds-color-surface-primary-default-rest) !important;
+}
+
+/* Focus ring — restore visibility broken by stacking context */
+.glass-panel .dxbl-checkbox:focus-within .dxbl-checkbox-check-element,
+.glass-form-container .dxbl-checkbox:focus-within .dxbl-checkbox-check-element {
+    outline: 2px solid var(--dxds-color-border-primary-default-rest) !important;
+    outline-offset: 2px;
+}
+```
+
+**For checkboxes in grid columns (inline editing mode):**
+
+```csharp
+// Apply glass-safe checkbox class via controller
+public class GlassGridController : ViewController<ListView> {
+    protected override void OnViewControlsCreated() {
+        base.OnViewControlsCreated();
+        if (View.Editor is DxGridListEditor editor) {
+            editor.GridModel.CssClass += " glass-grid";
+        }
+    }
+}
+```
+
+```css
+/* Grid checkbox column on glass */
+.glass-grid .dxbl-checkbox {
+    --dxds-color-border-neutral-default-rest: var(--glass-check-border) !important;
+}
+.glass-grid .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element {
+    color: var(--glass-check-tick) !important;
+}
+```
+
+---
+
+### BUG 3: Font / SelectBox Selector Shows Blank or Clipped Options
+
+**Root cause:** Same stacking context issue as BUG 1. Font selectors in XAF typically use `DxComboBox` or a custom `DxDropDownBox`. The dropdown panel renders at document root but appears clipped because a glass ancestor with `backdrop-filter` creates a stacking context with a lower z-index ceiling than the popup's z-index.
+
+**Symptoms:**
+- Font name dropdown opens but items are not visible
+- Dropdown list appears behind the glass panel
+- Scrolling inside the font list has no effect
+- Options list appears in wrong position (top-left of screen instead of below the field)
+
+**Fix:**
+
+Use Strategy A (pseudo-element blur) on the form container holding the font selector, and explicitly style the dropdown panel:
+
+```css
+/* Font selector dropdown — rendered at root, apply glass here */
+.dxbl-dropdown-area .dxbl-list-box {
+    background: var(--glass-bg-solid) !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* Ensure dropdown appears above all glass surfaces */
+.dxbl-popup-root {
+    z-index: 10000 !important;
+}
+```
+
+If using a custom property editor with `DxComboBox`, pass `DropDownCssClass` via the component model in a controller:
+
+```csharp
+View.CustomizeViewItemControl<ComboBoxPropertyEditor>(this, editor => {
+    if (editor.ComponentModel is DxComboBoxModel model)
+        model.DropDownCssClass += " glass-dropdown";
+});
+```
+
+---
+
+## General Glass Theme Checklist (Run for Every Change)
+
+1. **Stacking context check** — Does the element have `backdrop-filter`, `transform`, `opacity < 1`, `will-change`, or `filter`? If yes, any `DxPopup`/`DxDropDown`/`DxComboBox` inside it will have positioning issues. Use the pseudo-element strategy.
+2. **CSS variable prefix** — Only override `--dxds-*` variables. Never target `--dxbl-*` (internal, may break on upgrade).
+3. **Popup styling rule** — Style popup/dropdown glass effects ON the popup element itself (at document root), not on its parent container.
+4. **Checkbox contrast** — Always explicitly set `--dxds-color-border-neutral-default-rest` on glass containers. Default value becomes invisible on dark glass.
+5. **Dark mode** — Glass effects behave differently in dark mode. Test both. Scope dark-mode overrides inside `.dxbl-dark` if needed.
+6. **Version upgrade** — After any DevExpress upgrade, re-verify `--dxbl-*` selectors used as fallbacks and re-run `dxdocs_search` to check for changed APIs.
+7. **CSS specificity** — Single-class selectors lose to DevExpress theme rules. Scope with a parent class or increase specificity. Use `!important` only when documented here.
+
+---
+
+## Workflow for Every Task
+
+1. `dxdocs_search` — always first, for any DevExpress API or behavior question.
+2. Identify the layer: CSS variable → CSS class → Controller → Template.
+3. Check: does the target element have a dropdown/popup child? If yes, apply BUG 1 stacking context fix first.
+4. Use browser DevTools to find actual rendered class names — they differ from what the docs show.
+5. Apply via the lowest-friction layer that achieves the goal.
+6. Test light mode, dark mode, checkboxes, all dropdown editors.
+7. `dxdocs_get_content` for the full page if a search snippet isn't enough.
+
+---
+
+## Doc References (Search These Before Implementing)
+
+- Theming: `https://docs.devexpress.com/Blazor/405705` — CSS Variables in Fluent Themes
+- XAF Appearance: `https://docs.devexpress.com/eXpressAppFramework/403068` — ASP.NET Core Blazor Application Appearance
+- Templates: `https://docs.devexpress.com/eXpressAppFramework/403450` — Blazor Application Templates
+- Custom Template How-To: `https://docs.devexpress.com/eXpressAppFramework/403452`
+- Grid Access: `https://docs.devexpress.com/eXpressAppFramework/402154`
+- CSS Isolation: `https://docs.devexpress.com/Blazor/404361` — Popup components NOT supported for CSS isolation
+- Navigation: `https://docs.devexpress.com/eXpressAppFramework/112617`
+- Loading Panel: `https://docs.devexpress.com/eXpressAppFramework/404738`

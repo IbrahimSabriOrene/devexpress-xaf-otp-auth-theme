@@ -1,0 +1,42 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Azure.Identity" Version="1.17.1" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.2" />
+    <PackageVersion Include="DevExpress.Drawing.Skia" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.Api.EFCore.All" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.Blazor" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.CodeAnalysis" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.ConditionalAppearance" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.EasyTest.BlazorAdapter" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.EFCore" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.MultiTenancy.Blazor.EFCore" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.MultiTenancy.EFCore" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.MultiTenancy.WebApi.EFCore" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.Objects" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.Security" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.Validation" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.ExpressApp.Validation.Blazor" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.Persistent.Base" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.Persistent.BaseImpl.EFCore" Version="25.1.9" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="4.10.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.10.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.10.0" />
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.11" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Proxies" Version="8.0.11" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
+    <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+    <PackageVersion Include="Swashbuckle.AspNetCore.Annotations" Version="6.9.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
+    <PackageVersion Include="System.Net.Http" Version="4.3.4" />
+    <PackageVersion Include="System.Text.RegularExpressions" Version="4.3.1" />
+    <PackageVersion Include="xunit" Version="2.4.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="2.4.3" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+---
+description: Use runtime CSS class index before UI/CSS fixes
+alwaysApply: true
+---
+
+# Runtime CSS Index Workflow
+
+For any UI/CSS bugfix or styling request in this repository:
+
+1. Query indexed runtime classes first:
+   - `python scripts/query_css_index.py "<symptom terms>" --top 25 --include-selectors`
+2. Use returned classes/selectors as the primary source of truth.
+3. Apply overrides in `DevexpressXAFBlazorOtp.Blazor.Server/wwwroot/css/site.css` first.
+4. Do not edit `runtime_content_core_min_css_file` or `runtime_content_global_css_file` directly.
+5. Keep overrides scoped with high specificity (`#main-window-template-component` or relevant host/container classes).
+6. If no match is found, regenerate index and retry:
+   - `python scripts/index_css_classes.py --output-dir DevexpressXAFBlazorOtp.Blazor.Server/css-class-index DevexpressXAFBlazorOtp.Blazor.Server/runtime_content_core_min_css_file DevexpressXAFBlazorOtp.Blazor.Server/runtime_content_global_css_file`
+7. In responses, mention key matched classes used for the fix.

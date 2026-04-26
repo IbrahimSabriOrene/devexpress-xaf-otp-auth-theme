@@ -1,0 +1,111 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Bb]uild/
+[Rr]elease/
+[Dd]ebug/
+[Bb]uild[Ll]og.*
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Visual Studio
+.vs/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+*.opendb
+TestResults/
+[Tt]est[Rr]esult*/
+*.VisualState.xml
+TestResult.xml
+*.trx
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# NuGet
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+.nuget/
+
+# .NET / MSBuild
+*.log
+msbuild.wrn
+msbuild.err
+StyleCopCache.xml
+*.appx
+*.appxbundle
+*.appxupload
+
+# Blazor
+*.wasm.precompressed
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# NCrunch
+_NCrunch_*
+.*crunch*.local.xml
+nCrunchTemp_*
+
+# Coverlet / code coverage
+coverage*.json
+coverage*.xml
+*.coverage
+*.coveragexml
+[Tt]est[Rr]esult.bak/
+
+# xUnit
+xunit.*.html
+
+# App configuration secrets (use appsettings.Development.json.example as a template)
+**/appsettings.Development.json
+**/appsettings.Production.json
+**/appsettings.*.local.json
+**/secrets.json
+
+# Python (scripts/)
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+ENV/
+.env
+*.egg-info/
+.eggs/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Archives / temp
+*.tmp
+*.temp
+~$*

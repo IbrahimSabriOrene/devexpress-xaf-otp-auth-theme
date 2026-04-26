@@ -1,0 +1,23 @@
+{
+  "DetailedErrors": true,
+  "ConnectionStrings": {
+    "ConnectionString": "Host=localhost;Port=5432;Database=YourDatabase;Username=your_user;Password=your_password;SSL Mode=Prefer;Trust Server Certificate=true;",
+    "EasyTestConnectionString": "Host=localhost;Port=5432;Database=YourDatabase_EasyTest;Username=your_user;Password=your_password;SSL Mode=Prefer;Trust Server Certificate=true;"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "Microsoft.Hosting.Lifetime": "Information",
+      "DevExpress.ExpressApp": "Information"
+    }
+  },
+  "DevExpress": {
+    "ExpressApp": {
+      "EnableDiagnosticActions": false,
+      "Security": {
+        "UrlSigningKey": "generate-a-random-key-for-local-dev-only"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+@using DevExpress.ExpressApp.Blazor.Components
+
+<div class="devx-glass-splash-root">
+    <SplashScreenComponent>
+        <LoadingIndicator>
+            <div class="devx-glass-splash-content">
+                <div class="devx-glass-splash-indicator" aria-hidden="true">
+                    <div class="devx-glass-splash-ring devx-glass-splash-ring-outer"></div>
+                    <div class="devx-glass-splash-ring devx-glass-splash-ring-inner"></div>
+                    <img class="devx-glass-splash-logo" src="@ImagePath" alt="Application logo" />
+                </div>
+                <div class="devx-glass-splash-title">DevexpressXAFBlazorOtp</div>
+                <div class="devx-glass-splash-author">
+                    by
+                    <a href="https://www.linkedin.com/in/ibrahimorene"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Ibrahim Sabri Orene
+                    </a>
+                </div>
+            </div>
+        </LoadingIndicator>
+    </SplashScreenComponent>
+    <div class="devx-glass-splash-backdrop" aria-hidden="true"></div>
+</div>
+
+@code {
+    [CascadingParameter(Name = "ImagePath")]
+    protected string ImagePath { get; set; } = "images/SplashScreen.svg";
+}
