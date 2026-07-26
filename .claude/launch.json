@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "blazor-server",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "DevexpressXAFBlazorOtp.Blazor.Server",
+        "--launch-profile",
+        "Blazor-LocalDb"
+      ],
+      "port": 7101,
+      "url": "https://localhost:7101"
+    }
+  ]
+}

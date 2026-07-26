@@ -49,18 +49,14 @@
 }
 
 .glass-topbar,
-.glass-sidebar,
-.glass-toolbar-host,
-.glass-content-host {
+.glass-sidebar {
     position: relative;
     overflow: visible;
     isolation: auto;
 }
 
 .glass-topbar::before,
-.glass-sidebar::before,
-.glass-toolbar-host::before,
-.glass-content-host::before {
+.glass-sidebar::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -74,11 +70,30 @@
 }
 
 .glass-topbar > *,
-.glass-sidebar > *,
-.glass-toolbar-host > *,
-.glass-content-host > * {
+.glass-sidebar > * {
     position: relative;
     z-index: 1;
+}
+
+/* The toolbar/content hosts deliberately get neither the ::before overlay above nor
+   a backdrop-filter, and both omissions are load-bearing:
+
+   1. XAF wraps a tab's content in <layout-editor>, which computes to display:contents.
+      That generates no box, so position/z-index on it are ignored and the form's text
+      nodes stay unpositioned — an absolutely-positioned ::before at z-index 0 paints
+      straight over every field caption. (The editors survive only because DevExpress
+      positions them itself, which is what makes the bug look like "labels missing"
+      rather than "panel is opaque".)
+   2. backdrop-filter on .main-content, which is the overflow:auto scroll host, made
+      those same captions invisible again in Chrome — verified in the running app.
+
+   So the glass surface is painted directly here as plain translucency over the shell
+   gradient. Real blur stays on .glass-topbar / .glass-sidebar, which neither scroll
+   nor wrap display:contents children. */
+.glass-main .main-toolbar,
+.glass-main .main-content {
+    border: 1px solid var(--glass-border);
+    background: var(--glass-surface);
 }
 
 .glass-topbar {
@@ -114,30 +129,13 @@
     z-index: 60;
 }
 
-.glass-nav-toggle.btn-hamburger {
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    border-radius: 10px !important;
-    border: 1px solid var(--glass-border) !important;
-    background: var(--glass-surface-strong) !important;
-    color: var(--glass-text) !important;
-    box-shadow: var(--glass-shadow-soft);
-    cursor: pointer;
-    pointer-events: auto !important;
-}
-
-.glass-nav-toggle.btn-hamburger:hover {
-    background: color-mix(in srgb, var(--glass-surface-strong), var(--glass-accent-soft) 30%) !important;
-}
-
 .glass-brand-title {
     font-weight: 600;
     color: var(--glass-text);
 }
 
 .glass-breadcrumbs,
-.glass-breadcrumbs .xaf-caption {
+.glass-breadcrumbs .xaf-caption-container {
     color: var(--glass-text) !important;
 }
 
@@ -158,28 +156,27 @@
     overflow: hidden;
 }
 
-.glass-sidebar .dxbl-nav-menu,
-.glass-sidebar .dxbl-treeview,
+.glass-sidebar .xaf-navmenu,
 .glass-sidebar .dxbl-accordion {
     padding: 6px;
 }
 
 .glass-sidebar .dxbl-accordion-item,
-.glass-sidebar .dxbl-treeview-node {
+.glass-sidebar .xaf-nav-item {
     border-radius: 9px !important;
     border: 1px solid transparent !important;
     color: var(--glass-text) !important;
 }
 
 .glass-sidebar .dxbl-accordion-item:hover,
-.glass-sidebar .dxbl-treeview-node:hover {
+.glass-sidebar .xaf-nav-item:hover {
     background: var(--glass-accent-soft-2) !important;
     border-color: color-mix(in srgb, var(--glass-accent), transparent 50%) !important;
     color: var(--glass-text) !important;
 }
 
-.glass-sidebar .dxbl-accordion-item.dxbl-state-selected,
-.glass-sidebar .dxbl-treeview-node.dxbl-state-selected {
+.glass-sidebar .dxbl-accordion-item.dxbl-active,
+.glass-sidebar .xaf-nav-item.dxbl-active {
     background: var(--glass-accent-soft) !important;
     border-color: color-mix(in srgb, var(--glass-accent), white 12%) !important;
 }
@@ -196,14 +193,14 @@
     overflow: hidden;
 }
 
-.glass-toolbar-host {
+.glass-main .main-toolbar {
     margin-bottom: 8px;
     padding: 8px 10px;
     border-radius: var(--glass-radius);
     box-shadow: var(--glass-shadow-soft);
 }
 
-.glass-content-host {
+.glass-main .main-content {
     height: calc(100% - 62px);
     overflow: auto;
     padding: 12px;
@@ -214,18 +211,12 @@
 /* Typography and baseline colors */
 .glass-main,
 .glass-main .dxbl-text,
-.glass-main .dxbl-tab,
+.glass-main .dxbl-tabs-item,
 .glass-main .dxbl-toolbar-item,
 .glass-main .dxbl-btn,
-.glass-main .xaf-caption,
+.glass-main .xaf-caption-container,
 .glass-main label {
     color: var(--glass-text) !important;
-}
-
-.glass-main .dxbl-breadcrumb,
-.glass-main .dxbl-breadcrumb a,
-.glass-main .dxbl-breadcrumb span {
-    color: var(--glass-text-muted) !important;
 }
 
 /* Buttons and toolbar */
@@ -254,30 +245,26 @@
 
 /* Tabs */
 .glass-main .dxbl-tabs,
-.glass-main .dxbl-tablist {
+.glass-main .dxbl-tabs-tablist {
     background: var(--glass-surface-muted) !important;
     border: 1px solid var(--glass-border) !important;
 }
 
-.glass-main .dxbl-tab {
+.glass-main .dxbl-tabs-item {
     border: 1px solid transparent !important;
     border-radius: 8px;
     color: var(--glass-text-muted) !important;
 }
 
-.glass-main .dxbl-tab:hover,
-.glass-main .dxbl-tab.dxbl-active {
+.glass-main .dxbl-tabs-item:hover,
+.glass-main .dxbl-tabs-item.dxbl-active {
     background: var(--glass-accent-soft) !important;
     border-color: var(--glass-border-strong) !important;
     color: var(--glass-text) !important;
 }
 
 /* Editors */
-.glass-main .dxbl-editor,
 .glass-main .dxbl-text-edit,
-.glass-main .dxbl-combobox,
-.glass-main .dxbl-date-edit,
-.glass-main .dxbl-spin-edit,
 .glass-main .dxbl-tag-box,
 .glass-main input,
 .glass-main textarea,
@@ -288,7 +275,6 @@
     color: var(--glass-text) !important;
 }
 
-.glass-main .dxbl-editor:hover,
 .glass-main .dxbl-text-edit:hover {
     border-color: var(--glass-border-strong) !important;
 }
@@ -307,26 +293,22 @@
 }
 
 /* CheckBox */
-.glass-main .dxbl-checkbox,
-.glass-main .dxbl-check-edit {
+.glass-main .dxbl-checkbox {
     color: var(--glass-text) !important;
 }
 
-.glass-main .dxbl-checkbox .dxbl-checkbox-check-element,
-.glass-main .dxbl-check-edit .dxbl-checkbox-check-element {
+.glass-main .dxbl-checkbox .dxbl-checkbox-check-element {
     border: 1px solid var(--glass-check-border) !important;
     background: var(--glass-check-bg) !important;
 }
 
-.glass-main .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element,
-.glass-main .dxbl-check-edit.dxbl-checkbox-checked .dxbl-checkbox-check-element {
+.glass-main .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element {
     background: color-mix(in srgb, var(--glass-accent), transparent 14%) !important;
     border-color: color-mix(in srgb, var(--glass-accent), white 16%) !important;
     color: var(--glass-check-tick) !important;
 }
 
-.glass-main .dxbl-checkbox:focus-within .dxbl-checkbox-check-element,
-.glass-main .dxbl-check-edit:focus-within .dxbl-checkbox-check-element {
+.glass-main .dxbl-checkbox:focus-within .dxbl-checkbox-check-element {
     outline: 2px solid color-mix(in srgb, var(--glass-accent), white 8%) !important;
     outline-offset: 2px;
 }
@@ -344,41 +326,37 @@
 .glass-main .dxbl-grid .dxbl-grid-header,
 .glass-main .dxbl-grid .dxbl-grid-header-row th,
 .glass-main .dxbl-grid .dxbl-grid-filter-row td,
-.glass-main .dxbl-grid .dxbl-grid-group-panel,
-.glass-main .dxbl-grid .dxbl-pager {
+.glass-main .dxbl-grid .dxbl-grid-group-panel-container {
     background: color-mix(in srgb, var(--glass-surface-strong), black 12%) !important;
     color: var(--glass-text) !important;
     border-color: var(--glass-border) !important;
 }
 
-.glass-main .dxbl-grid .dxbl-grid-data-row td {
+.glass-main .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index] > td {
     color: var(--glass-text) !important;
     border-color: color-mix(in srgb, var(--glass-border), transparent 18%) !important;
 }
 
-.glass-main .dxbl-grid .dxbl-grid-data-row:nth-child(odd) td {
+.glass-main .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index]:nth-child(even) > td {
     background: color-mix(in srgb, var(--glass-surface), black 4%) !important;
 }
 
-.glass-main .dxbl-grid .dxbl-grid-data-row:hover td {
+.glass-main .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index]:hover > td {
     background: var(--glass-accent-soft) !important;
 }
 
 /* Dropdowns and popups rendered at root */
-body .dxbl-popup-root,
+body dxbl-popup-root,
 body .dxbl-overlay,
-body .dxbl-overlay-wrapper,
-body .dxbl-popup-wrapper,
-body .dxbl-dropdown-area,
-body .dxbl-listbox-container {
+body .dxbl-dropdown-body,
+body .dxbl-list-box-render-container {
     z-index: 20000 !important;
 }
 
 body .glass-dropdown,
-body .dxbl-dropdown-area,
-body .dxbl-listbox-container,
-body .dxbl-popup,
-body .dxbl-dialog {
+body .dxbl-dropdown-body,
+body .dxbl-list-box-render-container,
+body .dxbl-popup {
     border: 1px solid var(--glass-border) !important;
     border-radius: 10px !important;
     background: color-mix(in srgb, var(--glass-surface-strong), black 10%) !important;
@@ -386,14 +364,14 @@ body .dxbl-dialog {
     box-shadow: var(--glass-shadow) !important;
 }
 
-body .glass-dropdown .dxbl-listbox-item,
-body .dxbl-dropdown-area .dxbl-listbox-item {
+body .glass-dropdown .dxbl-list-box-render-container li,
+body .dxbl-dropdown-body .dxbl-list-box-render-container li {
     border-radius: 8px !important;
     color: var(--glass-text) !important;
 }
 
-body .glass-dropdown .dxbl-listbox-item:hover,
-body .dxbl-dropdown-area .dxbl-listbox-item:hover {
+body .glass-dropdown .dxbl-list-box-render-container li:hover,
+body .dxbl-dropdown-body .dxbl-list-box-render-container li:hover {
     background: var(--glass-accent-soft) !important;
 }
 
@@ -486,26 +464,22 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     pointer-events: none;
 }
 
-.glass-main .dxbl-grid,
-.glass-main .dxbl-card {
+.glass-main .dxbl-grid {
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
 }
 
-/* Popup-safe blur layer: keep blur off container itself to avoid stacking-context issues. */
+/* Popup-safe blur layer: keep blur off container itself to avoid stacking-context issues.
+   Not applied to the toolbar/content hosts — see the display:contents note further up. */
 .glass-topbar,
-.glass-sidebar,
-.glass-toolbar-host,
-.glass-content-host {
+.glass-sidebar {
     position: relative;
     isolation: auto;
     overflow: visible;
 }
 
 .glass-topbar::before,
-.glass-sidebar::before,
-.glass-toolbar-host::before,
-.glass-content-host::before {
+.glass-sidebar::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -516,14 +490,12 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
 }
 
 .glass-topbar > *,
-.glass-sidebar > *,
-.glass-toolbar-host > *,
-.glass-content-host > * {
+.glass-sidebar > * {
     position: relative;
     z-index: 1;
 }
 
-.glass-content-host {
+.glass-main .main-content {
     overflow: auto;
 }
 
@@ -580,14 +552,8 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     color: var(--text-primary);
 }
 
-.glass-nav-toggle.btn-hamburger {
-    position: relative;
-    z-index: 6;
-    pointer-events: auto;
-}
-
 .glass-breadcrumbs,
-.glass-breadcrumbs .xaf-caption {
+.glass-breadcrumbs .xaf-caption-container {
     color: var(--text-primary) !important;
     font-size: 1.02rem;
     font-weight: 600;
@@ -617,26 +583,25 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     overflow: hidden;
 }
 
-.glass-sidebar .dxbl-nav-menu,
-.glass-sidebar .dxbl-treeview,
+.glass-sidebar .xaf-navmenu,
 .glass-sidebar .dxbl-accordion {
     padding: 8px;
 }
 
-.glass-sidebar .dxbl-treeview-node,
+.glass-sidebar .xaf-nav-item,
 .glass-sidebar .dxbl-accordion-item {
     border-radius: var(--radius-control);
     transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
-.glass-sidebar .dxbl-treeview-node:hover,
+.glass-sidebar .xaf-nav-item:hover,
 .glass-sidebar .dxbl-accordion-item:hover {
     background: color-mix(in srgb, var(--accent-soft), transparent 8%) !important;
     color: var(--text-primary) !important;
 }
 
-.glass-sidebar .dxbl-treeview-node.dxbl-state-selected,
-.glass-sidebar .dxbl-accordion-item.dxbl-state-selected {
+.glass-sidebar .xaf-nav-item.dxbl-active,
+.glass-sidebar .dxbl-accordion-item.dxbl-active {
     background: color-mix(in srgb, var(--accent-soft), transparent 3%) !important;
     border: 1px solid var(--glass-border-soft);
     color: var(--text-primary) !important;
@@ -657,7 +622,7 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     overflow: hidden;
 }
 
-.glass-toolbar-host {
+.glass-main .main-toolbar {
     margin-bottom: 10px;
     padding: 10px 12px;
     border-radius: var(--radius-panel);
@@ -666,7 +631,7 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     box-shadow: var(--glass-shadow-soft);
 }
 
-.glass-content-host {
+.glass-main .main-content {
     height: calc(100% - 68px);
     overflow: auto;
     padding: 14px;
@@ -678,7 +643,6 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
 
 .glass-main .dxbl-btn,
 .glass-main .dxbl-toolbar-item,
-.glass-main .dxbl-editor,
 .glass-main .dxbl-text-edit {
     border-radius: var(--radius-control) !important;
 }
@@ -690,12 +654,7 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     box-shadow: 0 8px 22px color-mix(in srgb, var(--accent), transparent 65%);
 }
 
-.glass-main .dxbl-grid,
-.glass-main .dxbl-card-view,
-.glass-main .dxbl-popup,
-.glass-main .dxbl-modal,
-.glass-main .dxbl-window,
-.glass-main .dxbl-dialog {
+.glass-main .dxbl-grid {
     border-radius: var(--radius-panel) !important;
     border: 1px solid var(--glass-border-soft) !important;
     background: var(--glass-panel) !important;
@@ -715,57 +674,55 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     box-shadow: var(--glass-shadow-soft);
 }
 
-.glass-main.tabbed-mdi .dxbl-tab {
+.glass-main.tabbed-mdi .dxbl-tabs-item {
     border-radius: var(--radius-control);
     border: 1px solid transparent;
     color: var(--text-muted);
 }
 
-.glass-main.tabbed-mdi .dxbl-tab.dxbl-active,
-.glass-main.tabbed-mdi .dxbl-tab:hover {
+.glass-main.tabbed-mdi .dxbl-tabs-item.dxbl-active,
+.glass-main.tabbed-mdi .dxbl-tabs-item:hover {
     border-color: var(--glass-border-soft);
     background: color-mix(in srgb, var(--accent-soft), transparent 25%);
     color: var(--text-primary);
 }
 
-.glass-main.glass-list-view .dxbl-grid,
+.glass-main .dxbl-grid,
 .glass-main .glass-grid-model,
 .glass-main .glass-grid-editor {
     background: color-mix(in srgb, var(--glass-panel), white 8%) !important;
     border: 1px solid var(--glass-border-soft) !important;
 }
 
-.glass-main.glass-list-view .dxbl-grid .dxbl-grid-table > tbody > tr:hover td {
+.glass-main .dxbl-grid .dxbl-grid-table > tbody > tr:hover td {
     background: color-mix(in srgb, var(--accent-soft), transparent 25%) !important;
 }
 
-.glass-main.glass-list-view .dxbl-grid .dxbl-grid-filter-row td,
-.glass-main.glass-list-view .dxbl-grid .dxbl-grid-group-panel,
-.glass-main.glass-list-view .dxbl-grid .dxbl-grid-header-row th,
-.glass-main.glass-list-view .dxbl-grid .dxbl-pager {
+.glass-main .dxbl-grid .dxbl-grid-filter-row td,
+.glass-main .dxbl-grid .dxbl-grid-group-panel-container,
+.glass-main .dxbl-grid .dxbl-grid-header-row th {
     background: color-mix(in srgb, var(--glass-panel-strong), transparent 10%) !important;
     border-color: var(--glass-border-soft) !important;
     color: var(--text-primary) !important;
 }
 
-.glass-main.glass-list-view .dxbl-grid .dxbl-grid-data-row td {
+.glass-main .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index] > td {
     color: var(--text-primary) !important;
     border-color: var(--glass-border-soft) !important;
 }
 
-.glass-main.glass-list-view .dxbl-grid .dxbl-grid-data-row:nth-child(odd) td {
+.glass-main .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index]:nth-child(even) > td {
     background: color-mix(in srgb, var(--glass-panel), transparent 4%) !important;
 }
 
-.glass-main.glass-list-view .dxbl-grid .dxbl-command-cell,
 .glass-main .glass-list-inline-actions .dxbl-btn {
     background: color-mix(in srgb, var(--glass-panel-strong), transparent 15%) !important;
     border-color: var(--glass-border-soft) !important;
 }
 
-.glass-main.glass-detail-view .dxbl-form-layout,
-.glass-main.glass-detail-view .dxbl-group-box,
-.glass-main.glass-detail-view .glass-detail-editor {
+.glass-main .dxbl-fl,
+.glass-main .dxbl-fl-group,
+.glass-main .glass-detail-editor {
     border-radius: var(--radius-panel) !important;
     border: 1px solid var(--glass-border-soft) !important;
     background: color-mix(in srgb, var(--glass-panel), white 6%) !important;
@@ -787,18 +744,12 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     color: var(--text-primary) !important;
 }
 
-.glass-main .dxbl-toolbar .dxbl-item {
+.glass-main .dxbl-toolbar .dxbl-toolbar-item {
     margin-inline: 3px;
 }
 
-.glass-main .dxbl-breadcrumb,
-.glass-main .dxbl-breadcrumb a,
-.glass-main .dxbl-breadcrumb span {
-    color: var(--text-muted) !important;
-}
-
-.glass-main .dxbl-tab,
-.glass-main .dxbl-tab *,
+.glass-main .dxbl-tabs-item,
+.glass-main .dxbl-tabs-item *,
 .glass-main .dxbl-accordion-item,
 .glass-main .dxbl-accordion-item *,
 .glass-main .dxbl-toolbar-item,
@@ -816,19 +767,16 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
 }
 
 .glass-main .dxbl-popup-header,
-.glass-main .dxbl-dialog-header {
+.glass-main .dxbl-modal-header {
     border-bottom: 1px solid var(--glass-border-soft) !important;
     color: var(--text-primary) !important;
 }
 
-.glass-main .dxbl-popup-content,
-.glass-main .dxbl-dialog-content {
+.glass-main .dxbl-modal-body {
     color: var(--text-primary);
 }
 
-body.glass-popup-open .dxbl-popup,
-body.glass-popup-open .dxbl-dialog,
-body.glass-popup-open .dxbl-modal {
+body.glass-popup-open .dxbl-popup {
     border-radius: var(--radius-panel) !important;
     border: 1px solid var(--glass-border) !important;
     background: var(--glass-panel) !important;
@@ -840,8 +788,7 @@ body.glass-popup-open .dxbl-modal {
    *light* stylesheet resolves to #fffffe. That opaque white sits directly on top of the
    glass panel above and hides it. Override the token instead of each element so header,
    body, footer and the editors inside all resolve to the dark surface together. */
-body.glass-popup-open .dxbl-popup,
-body.glass-popup-open .dxbl-dialog {
+body.glass-popup-open .dxbl-popup {
     --dxbl-popups-bg: var(--glass-panel-strong);
     --dxbl-popups-color: var(--text-primary);
     --dxbl-popup-bg: var(--glass-panel-strong);
@@ -873,14 +820,13 @@ body.glass-popup-open .dxbl-popup .dxbl-btn-secondary:hover {
 }
 
 body.glass-popup-open .dxbl-popup-header,
-body.glass-popup-open .dxbl-dialog-header {
+body.glass-popup-open .dxbl-modal-header {
     background: color-mix(in srgb, var(--glass-panel-strong), transparent 10%) !important;
     border-bottom: 1px solid var(--glass-border-soft) !important;
     color: var(--text-primary) !important;
 }
 
-body.glass-popup-open .dxbl-popup-content,
-body.glass-popup-open .dxbl-dialog-content {
+body.glass-popup-open .dxbl-modal-body {
     color: var(--text-primary) !important;
 }
 
@@ -888,13 +834,11 @@ body.glass-popup-open .dxbl-dialog-content {
    wrapper element, and a non-none backdrop-filter makes it the containing block for its
    position:fixed child .dxbl-modal-root. That child sizes itself with width/height:100%,
    so it would collapse to the wrapper's ~2x21px box and clip every modal out of view. */
-body.glass-popup-open .dxbl-popup,
-body.glass-popup-open .dxbl-dialog {
+body.glass-popup-open .dxbl-popup {
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
 }
 
-body.glass-popup-open .dxbl-modal-backdrop,
 body.glass-popup-open .dxbl-overlay {
     background: rgba(13, 24, 44, 0.32) !important;
 }
@@ -906,7 +850,7 @@ body.glass-popup-open .dxbl-overlay {
    emits as .xaf-item-<lowercased-property-name>. That keeps every
    rule below off all other XAF popups without needing a custom
    view or a marker class threaded through the controller.
-   ============================================================ */
+
    NOTE ON TOKENS: this file declares two :root vocabularies. The popup rules above use
    the second one (--text-primary / --accent / --radius-panel), so these do too. Mixing in
    the first set (--glass-text, --glass-border) renders colours that are close but visibly
@@ -1022,17 +966,13 @@ body.glass-popup-open .dxbl-overlay {
     }
 }
 
-.glass-main .dxbl-form-layout .dxbl-text,
+.glass-main .dxbl-fl .dxbl-text,
 .glass-main label,
-.glass-main .xaf-caption {
+.glass-main .xaf-caption-container {
     color: var(--text-muted) !important;
 }
 
-.glass-main .dxbl-editor:hover,
 .glass-main .dxbl-text-edit:hover,
-.glass-main .dxbl-combobox:hover,
-.glass-main .dxbl-date-edit:hover,
-.glass-main .dxbl-spin-edit:hover,
 .glass-main .dxbl-tag-box:hover {
     border-color: color-mix(in srgb, var(--accent), white 12%) !important;
 }
@@ -1054,12 +994,10 @@ body.glass-popup-open .dxbl-overlay {
     box-shadow: 0 0 0 3px var(--accent-soft) !important;
 }
 
-.glass-main .dxbl-check-edit,
-.glass-main .dxbl-combobox,
-.glass-main .dxbl-date-edit,
-.glass-main .dxbl-spin-edit,
+.glass-main .dxbl-checkbox,
+.glass-main .dxbl-text-edit,
 .glass-main .dxbl-tag-box,
-.glass-main .dxbl-list-box {
+.glass-main .dxbl-list-box-render-container {
     border-radius: var(--radius-control) !important;
     border: 1px solid var(--glass-border-soft) !important;
     background: color-mix(in srgb, var(--glass-panel-strong), transparent 10%) !important;
@@ -1067,8 +1005,8 @@ body.glass-popup-open .dxbl-overlay {
 }
 
 /* Dropdown/popup root styling: these elements render at document root. */
-.dxbl-dropdown-area,
-.dxbl-listbox-container {
+.dxbl-dropdown-body,
+.dxbl-list-box-render-container {
     background: var(--glass-bg-solid) !important;
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
@@ -1077,61 +1015,51 @@ body.glass-popup-open .dxbl-overlay {
     box-shadow: var(--glass-shadow-soft) !important;
 }
 
-.dxbl-popup-root {
+dxbl-popup-root {
     z-index: 10000 !important;
 }
 
-.dxbl-overlay,
-.dxbl-overlay-wrapper,
-.dxbl-popup-wrapper {
+.dxbl-overlay {
     z-index: 10000 !important;
 }
 
 /* Checkbox visibility/contrast on dark glass panels. */
 .glass-main .dxbl-checkbox,
-.glass-content-host .dxbl-checkbox {
+.glass-main .main-content .dxbl-checkbox {
     --dxds-color-surface-neutral-default-rest: var(--glass-check-bg) !important;
     --dxds-color-border-neutral-default-rest: var(--glass-check-border) !important;
 }
 
 .glass-main .dxbl-checkbox .dxbl-checkbox-check-element,
-.glass-content-host .dxbl-checkbox .dxbl-checkbox-check-element {
+.glass-main .main-content .dxbl-checkbox .dxbl-checkbox-check-element {
     border-color: var(--glass-check-border) !important;
     background: var(--glass-check-bg) !important;
 }
 
 .glass-main .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element,
-.glass-content-host .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element {
+.glass-main .main-content .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element {
     color: var(--glass-check-tick) !important;
     background-color: var(--dxds-color-surface-primary-default-rest) !important;
 }
 
 .glass-main .dxbl-checkbox:focus-within .dxbl-checkbox-check-element,
-.glass-content-host .dxbl-checkbox:focus-within .dxbl-checkbox-check-element {
+.glass-main .main-content .dxbl-checkbox:focus-within .dxbl-checkbox-check-element {
     outline: 2px solid var(--dxds-color-border-primary-default-rest) !important;
     outline-offset: 2px;
 }
 
-.glass-main .dxbl-editor.dx-state-disabled,
-.glass-main .dxbl-editor[disabled],
-.glass-main .dxbl-text-edit[disabled] {
+.glass-main .dxbl-text-edit.dxbl-disabled {
     opacity: 0.7;
     background: color-mix(in srgb, var(--glass-panel), black 8%) !important;
 }
 
-.glass-main .dxbl-validation-message {
-    border-radius: var(--radius-control);
-    background: color-mix(in srgb, #ff6b81, transparent 84%);
-    color: var(--text-primary);
-}
-
-body.glass-busy .glass-content-host,
-body.glass-busy .glass-toolbar-host {
+body.glass-busy .glass-main .main-content,
+body.glass-busy .glass-main .main-toolbar {
     position: relative;
 }
 
-body.glass-busy .glass-content-host::after,
-body.glass-busy .glass-toolbar-host::after {
+body.glass-busy .glass-main .main-content::after,
+body.glass-busy .glass-main .main-toolbar::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1144,7 +1072,7 @@ body.glass-busy .glass-toolbar-host::after {
 
 body.glass-busy .dxbl-loading-panel,
 body.glass-busy .dxbl-wait-indicator,
-body.glass-busy .xaf-loading-indicator {
+body.glass-busy .xaf-loading {
     border-radius: var(--radius-panel) !important;
     border: 1px solid var(--glass-border-soft) !important;
     background: color-mix(in srgb, var(--glass-panel-strong), transparent 6%) !important;
@@ -1175,62 +1103,24 @@ body.glass-busy .xaf-loading-indicator {
     box-shadow: var(--glass-shadow);
 }
 
-.nav-pane,
-.xaf-nav-pane,
 .glass-sidebar {
     background: var(--glass-bg) !important;
     border-right: 1px solid var(--glass-border);
 }
 
-.nav-pane .dxbl-accordion-item,
-.xaf-nav-pane .dxbl-accordion-item,
 .glass-sidebar .dxbl-accordion-item {
     background: transparent !important;
 }
 
-.nav-pane .dxbl-accordion-item:hover,
-.xaf-nav-pane .dxbl-accordion-item:hover,
 .glass-sidebar .dxbl-accordion-item:hover {
     background: var(--glass-bg-hover) !important;
 }
 
 /* Rulebook aliases to keep styles consistent across templates/containers. */
-.glass-panel {
-    position: relative;
-    isolation: auto;
-}
-
-.glass-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius-panel);
-    border: 1px solid var(--glass-border);
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    pointer-events: none;
-    z-index: -1;
-}
-
-.glass-form-container {
-    background: var(--glass-bg-solid) !important;
-    border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-panel) !important;
-    box-shadow: var(--glass-shadow-soft);
-}
-
-.glass-loader {
-    background: var(--glass-bg) !important;
-    border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-panel) !important;
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-}
 
 /* Popup/dropdown surfaces render at root: keep them styled there. */
-.dxbl-dropdown-area,
-.dxbl-listbox-container,
+.dxbl-dropdown-body,
+.dxbl-list-box-render-container,
 .glass-dropdown {
     background: var(--glass-bg-solid) !important;
     border: 1px solid var(--glass-border) !important;
@@ -1238,51 +1128,37 @@ body.glass-busy .xaf-loading-indicator {
     box-shadow: var(--glass-shadow-soft) !important;
 }
 
-.glass-dropdown-body .dxbl-listbox-item,
-.dxbl-dropdown-area .dxbl-listbox-item {
+.glass-dropdown-body .dxbl-list-box-render-container li,
+.dxbl-dropdown-body .dxbl-list-box-render-container li {
     border-radius: calc(var(--radius-control) - 2px);
 }
 
-.glass-dropdown-body .dxbl-listbox-item:hover,
-.dxbl-dropdown-area .dxbl-listbox-item:hover {
+.glass-dropdown-body .dxbl-list-box-render-container li:hover,
+.dxbl-dropdown-body .dxbl-list-box-render-container li:hover {
     background: color-mix(in srgb, var(--accent-soft), transparent 20%) !important;
 }
 
 /* Explicit font-selector list styling hook from rulebook. */
-.dxbl-dropdown-area .dxbl-list-box {
+.dxbl-dropdown-body .dxbl-list-box-render-container {
     background: var(--glass-bg-solid) !important;
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
 }
 
 /* Checkbox visibility on all known glass containers. */
-.glass-panel .dxbl-checkbox,
-.glass-form-container .dxbl-checkbox,
-.glass-grid .dxbl-checkbox,
 .glass-main .dxbl-checkbox {
     --dxds-color-surface-neutral-default-rest: var(--glass-check-bg) !important;
     --dxds-color-border-neutral-default-rest: var(--glass-check-border) !important;
 }
 
-.glass-panel .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element,
-.glass-form-container .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element,
-.glass-grid .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element,
 .glass-main .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element {
     color: var(--glass-check-tick) !important;
 }
 
-/* Dark mode explicit scope (XAF Fluent dark). */
-.dxbl-dark .glass-main,
-.dxbl-dark .glass-sidebar,
-.dxbl-dark .glass-content-host,
-.dxbl-dark .glass-toolbar-host {
-    color: var(--text-primary);
-}
-
-.dxbl-dark .glass-main .xaf-caption,
-.dxbl-dark .glass-main label {
-    color: var(--text-muted) !important;
-}
+/* The .dxbl-dark scope that used to live here is gone: 26.1 defines no such class
+   (the theme hook is body.dxbl-theme-fluent, and this app loads the light sheet).
+   Every declaration it carried is already set unscoped above — this glass theme is
+   dark unconditionally — so the block was redundant as well as dead. */
 
 @media (max-width: 1040px) {
     .glass-workspace {
@@ -1300,19 +1176,19 @@ body.glass-busy .xaf-loading-indicator {
 /* -------------------- DXDocs-Aligned Component Overrides -------------------- */
 /* Nav: DxAccordion / DxTreeView */
 #main-window-template-component .glass-sidebar .dxbl-accordion,
-#main-window-template-component .glass-sidebar .dxbl-treeview {
+#main-window-template-component .glass-sidebar .xaf-navmenu {
     background: transparent !important;
 }
 
 #main-window-template-component .glass-sidebar .dxbl-accordion-item,
-#main-window-template-component .glass-sidebar .dxbl-treeview-node {
+#main-window-template-component .glass-sidebar .xaf-nav-item {
     border-radius: 9px !important;
     color: var(--text-primary) !important;
     border: 1px solid transparent !important;
 }
 
 #main-window-template-component .glass-sidebar .dxbl-accordion-item:hover,
-#main-window-template-component .glass-sidebar .dxbl-treeview-node:hover {
+#main-window-template-component .glass-sidebar .xaf-nav-item:hover {
     background: color-mix(in srgb, var(--accent-soft), transparent 10%) !important;
     border-color: color-mix(in srgb, var(--accent), transparent 55%) !important;
     color: var(--text-primary) !important;
@@ -1320,17 +1196,17 @@ body.glass-busy .xaf-loading-indicator {
 
 /* Tabs: DxTabs */
 #main-window-template-component .dxbl-tabs,
-#main-window-template-component .dxbl-tablist {
+#main-window-template-component .dxbl-tabs-tablist {
     background: color-mix(in srgb, var(--glass-panel), black 10%) !important;
 }
 
-#main-window-template-component .dxbl-tab {
+#main-window-template-component .dxbl-tabs-item {
     color: var(--text-muted) !important;
     border: 1px solid transparent !important;
 }
 
-#main-window-template-component .dxbl-tab:hover,
-#main-window-template-component .dxbl-tab.dxbl-active {
+#main-window-template-component .dxbl-tabs-item:hover,
+#main-window-template-component .dxbl-tabs-item.dxbl-active {
     color: var(--text-primary) !important;
     background: color-mix(in srgb, var(--accent-soft), transparent 8%) !important;
     border-color: var(--glass-border-soft) !important;
@@ -1338,7 +1214,7 @@ body.glass-busy .xaf-loading-indicator {
 
 /* Toolbar/buttons: DxToolbar / DxButton */
 #main-window-template-component .dxbl-toolbar,
-#main-window-template-component .dxbl-toolbar .dxbl-item {
+#main-window-template-component .dxbl-toolbar .dxbl-toolbar-item {
     color: var(--text-primary) !important;
 }
 
@@ -1354,65 +1230,55 @@ body.glass-busy .xaf-loading-indicator {
 }
 
 /* Editors: DxTextBox / DxComboBox / DxDateEdit / DxTagBox / DxSearchBox */
-#main-window-template-component .dxbl-editor,
 #main-window-template-component .dxbl-text-edit,
-#main-window-template-component .dxbl-combobox,
-#main-window-template-component .dxbl-date-edit,
-#main-window-template-component .dxbl-tag-box,
-#main-window-template-component .dxbl-search-box {
+#main-window-template-component .dxbl-tag-box {
     color: var(--text-primary) !important;
     border: 1px solid var(--glass-border-soft) !important;
     background: color-mix(in srgb, var(--glass-panel-strong), black 8%) !important;
 }
 
-#main-window-template-component .dxbl-editor::placeholder,
 #main-window-template-component .dxbl-text-edit::placeholder,
 #main-window-template-component input::placeholder {
     color: var(--text-muted) !important;
 }
 
-#main-window-template-component .dxbl-editor:hover,
 #main-window-template-component .dxbl-text-edit:hover {
     border-color: color-mix(in srgb, var(--accent), white 15%) !important;
 }
 
 /* Popup/dropdown root (DxComboBox DropDownCssClass + root popup classes) */
 body .glass-dropdown,
-body .dxbl-dropdown-area,
-body .dxbl-listbox-container,
-body .dxbl-popup,
-body .dxbl-dialog {
+body .dxbl-dropdown-body,
+body .dxbl-list-box-render-container,
+body .dxbl-popup {
     background: color-mix(in srgb, var(--glass-bg-solid), black 8%) !important;
     border: 1px solid var(--glass-border-soft) !important;
     color: var(--text-primary) !important;
 }
 
-body .glass-dropdown .dxbl-listbox-item,
-body .dxbl-dropdown-area .dxbl-listbox-item {
+body .glass-dropdown .dxbl-list-box-render-container li,
+body .dxbl-dropdown-body .dxbl-list-box-render-container li {
     color: var(--text-primary) !important;
     border-radius: 8px !important;
 }
 
-body .glass-dropdown .dxbl-listbox-item:hover,
-body .dxbl-dropdown-area .dxbl-listbox-item:hover {
+body .glass-dropdown .dxbl-list-box-render-container li:hover,
+body .dxbl-dropdown-body .dxbl-list-box-render-container li:hover {
     background: color-mix(in srgb, var(--accent-soft), transparent 8%) !important;
     color: var(--text-primary) !important;
 }
 
 /* Checkbox: DxCheckBox */
-#main-window-template-component .dxbl-checkbox,
-#main-window-template-component .dxbl-check-edit {
+#main-window-template-component .dxbl-checkbox {
     color: var(--text-primary) !important;
 }
 
-#main-window-template-component .dxbl-checkbox .dxbl-checkbox-check-element,
-#main-window-template-component .dxbl-check-edit .dxbl-checkbox-check-element {
+#main-window-template-component .dxbl-checkbox .dxbl-checkbox-check-element {
     border: 1px solid var(--glass-check-border) !important;
     background: var(--glass-check-bg) !important;
 }
 
-#main-window-template-component .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element,
-#main-window-template-component .dxbl-check-edit.dxbl-checkbox-checked .dxbl-checkbox-check-element {
+#main-window-template-component .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element {
     border-color: color-mix(in srgb, var(--accent), white 18%) !important;
     background: color-mix(in srgb, var(--accent), transparent 10%) !important;
     color: var(--glass-check-tick) !important;
@@ -1427,23 +1293,22 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
 
 #main-window-template-component .dxbl-grid .dxbl-grid-header,
 #main-window-template-component .dxbl-grid .dxbl-grid-header-row th,
-#main-window-template-component .dxbl-grid .dxbl-grid-filter-row td,
-#main-window-template-component .dxbl-grid .dxbl-pager {
+#main-window-template-component .dxbl-grid .dxbl-grid-filter-row td {
     background: color-mix(in srgb, var(--glass-panel-strong), black 12%) !important;
     color: var(--text-primary) !important;
     border-color: var(--glass-border-soft) !important;
 }
 
-#main-window-template-component .dxbl-grid .dxbl-grid-data-row td {
+#main-window-template-component .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index] > td {
     color: var(--text-primary) !important;
     border-color: color-mix(in srgb, var(--glass-border-soft), transparent 20%) !important;
 }
 
-#main-window-template-component .dxbl-grid .dxbl-grid-data-row:nth-child(odd) td {
+#main-window-template-component .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index]:nth-child(even) > td {
     background: color-mix(in srgb, var(--glass-panel), black 4%) !important;
 }
 
-#main-window-template-component .dxbl-grid .dxbl-grid-data-row:hover td {
+#main-window-template-component .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index]:hover > td {
     background: color-mix(in srgb, var(--accent-soft), transparent 8%) !important;
 }
 
@@ -1463,31 +1328,11 @@ body .dxbl-dropdown-area .dxbl-listbox-item:hover {
     overflow: visible !important;
 }
 
-#main-window-template-component .btn-hamburger.glass-nav-toggle {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    border-radius: 10px !important;
-    border: 1px solid var(--glass-border-soft) !important;
-    background: color-mix(in srgb, var(--glass-panel-strong), transparent 10%) !important;
-    color: var(--text-primary) !important;
-    cursor: pointer;
-    pointer-events: auto !important;
-    z-index: 60;
-}
-
-#main-window-template-component .btn-hamburger.glass-nav-toggle:hover {
-    background: color-mix(in srgb, var(--accent-soft), transparent 6%) !important;
-}
-
 /* User/account dropdown in navbar */
-body .dxbl-popup-root,
+body dxbl-popup-root,
 body .dxbl-overlay,
-body .dxbl-overlay-wrapper,
-body .dxbl-popup-wrapper,
-body .dxbl-dropdown-area,
-body .dxbl-listbox-container {
+body .dxbl-dropdown-body,
+body .dxbl-list-box-render-container {
     z-index: 20000 !important;
 }
 
@@ -1497,70 +1342,66 @@ body .dxbl-listbox-container {
 #main-window-template-component .glass-main .dxbl-btn,
 #main-window-template-component .glass-main .dxbl-toolbar-item,
 #main-window-template-component .glass-main .dxbl-toolbar-item span,
-#main-window-template-component .glass-main .dxbl-tab,
-#main-window-template-component .glass-main .dxbl-tab span,
+#main-window-template-component .glass-main .dxbl-tabs-item,
+#main-window-template-component .glass-main .dxbl-tabs-item span,
 #main-window-template-component .glass-sidebar,
 #main-window-template-component .glass-sidebar .dxbl-accordion-item,
-#main-window-template-component .glass-sidebar .dxbl-treeview-node {
+#main-window-template-component .glass-sidebar .xaf-nav-item {
     color: var(--text-primary) !important;
 }
 
 #main-window-template-component .glass-main .dxbl-toolbar .dxbl-btn:hover,
 #main-window-template-component .glass-main .dxbl-context-menu-item:hover,
-#main-window-template-component .glass-main .dxbl-tab:hover,
-#main-window-template-component .glass-main .dxbl-tab.dxbl-active,
+#main-window-template-component .glass-main .dxbl-tabs-item:hover,
+#main-window-template-component .glass-main .dxbl-tabs-item.dxbl-active,
 #main-window-template-component .glass-sidebar .dxbl-accordion-item:hover,
-#main-window-template-component .glass-sidebar .dxbl-treeview-node:hover {
+#main-window-template-component .glass-sidebar .xaf-nav-item:hover {
     color: var(--text-primary) !important;
     background: color-mix(in srgb, var(--accent-soft), transparent 8%) !important;
 }
 
 /* Checkbox fixes */
-#main-window-template-component .dxbl-checkbox .dxbl-checkbox-check-element,
-#main-window-template-component .dxbl-check-edit .dxbl-checkbox-check-element {
+#main-window-template-component .dxbl-checkbox .dxbl-checkbox-check-element {
     border: 1px solid var(--glass-check-border) !important;
     background: var(--glass-check-bg) !important;
 }
 
-#main-window-template-component .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element,
-#main-window-template-component .dxbl-check-edit.dxbl-checkbox-checked .dxbl-checkbox-check-element {
+#main-window-template-component .dxbl-checkbox.dxbl-checkbox-checked .dxbl-checkbox-check-element {
     background: color-mix(in srgb, var(--accent), transparent 8%) !important;
     border-color: color-mix(in srgb, var(--accent), white 18%) !important;
     color: var(--glass-check-tick) !important;
 }
 
-#main-window-template-component .dxbl-checkbox:focus-within .dxbl-checkbox-check-element,
-#main-window-template-component .dxbl-check-edit:focus-within .dxbl-checkbox-check-element {
+#main-window-template-component .dxbl-checkbox:focus-within .dxbl-checkbox-check-element {
     outline: 2px solid color-mix(in srgb, var(--accent), white 10%) !important;
     outline-offset: 2px;
 }
 
 /* Professional grid baseline */
-#main-window-template-component .glass-main.glass-list-view .dxbl-grid {
+#main-window-template-component .glass-main .dxbl-grid {
     border: 1px solid var(--glass-border-soft) !important;
     border-radius: 12px !important;
     background: color-mix(in srgb, var(--glass-panel), black 6%) !important;
 }
 
-#main-window-template-component .glass-main.glass-list-view .dxbl-grid .dxbl-grid-header,
-#main-window-template-component .glass-main.glass-list-view .dxbl-grid .dxbl-grid-header-row th,
-#main-window-template-component .glass-main.glass-list-view .dxbl-grid .dxbl-grid-filter-row td,
-#main-window-template-component .glass-main.glass-list-view .dxbl-grid .dxbl-pager {
+#main-window-template-component .glass-main .dxbl-grid .dxbl-grid-header,
+#main-window-template-component .glass-main .dxbl-grid .dxbl-grid-header-row th,
+#main-window-template-component .glass-main .dxbl-grid .dxbl-grid-filter-row td {
     background: color-mix(in srgb, var(--glass-panel-strong), black 12%) !important;
     color: var(--text-primary) !important;
     border-color: var(--glass-border-soft) !important;
 }
 
-#main-window-template-component .glass-main.glass-list-view .dxbl-grid .dxbl-grid-data-row td {
+#main-window-template-component .glass-main .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index] > td {
     color: var(--text-primary) !important;
     border-color: color-mix(in srgb, var(--glass-border-soft), transparent 20%) !important;
     background: transparent !important;
 }
 
-#main-window-template-component .glass-main.glass-list-view .dxbl-grid .dxbl-grid-data-row:nth-child(odd) td {
+#main-window-template-component .glass-main .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index]:nth-child(even) > td {
     background: color-mix(in srgb, var(--glass-panel), black 4%) !important;
 }
 
-#main-window-template-component .glass-main.glass-list-view .dxbl-grid .dxbl-grid-data-row:hover td {
+#main-window-template-component .glass-main .dxbl-grid .dxbl-grid-table > tbody > tr[data-visible-index]:hover > td {
     background: color-mix(in srgb, var(--accent-soft), transparent 8%) !important;
 }
