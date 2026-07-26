@@ -36,4 +36,7 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DevexpressXAFBlazorOtp.Authenticator\DevexpressXAFBlazorOtp.Authenticator.csproj" />
+  </ItemGroup>
 </Project>

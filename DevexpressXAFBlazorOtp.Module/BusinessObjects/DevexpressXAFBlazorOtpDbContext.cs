@@ -41,6 +41,8 @@ public class DevexpressXAFBlazorOtpEFCoreDbContext : DbContext {
     public DbSet<DevexpressXAFBlazorOtp.Module.BusinessObjects.ApplicationUser> Users { get; set; }
     public DbSet<DevexpressXAFBlazorOtp.Module.BusinessObjects.ApplicationUserLoginInfo> UserLoginsInfo { get; set; }
     public DbSet<DevexpressXAFBlazorOtp.Module.BusinessObjects.TwoFactorAuth> TwoFactorAuths { get; set; }
+    public DbSet<DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpCredential> UserTotpCredentials { get; set; }
+    public DbSet<DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpRecoveryCode> UserTotpRecoveryCodes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         base.OnModelCreating(modelBuilder);
@@ -51,6 +53,9 @@ public class DevexpressXAFBlazorOtpEFCoreDbContext : DbContext {
         modelBuilder.UsePropertyAccessMode(PropertyAccessMode.PreferFieldDuringConstruction);
         modelBuilder.Entity<DevexpressXAFBlazorOtp.Module.BusinessObjects.ApplicationUserLoginInfo>(b => {
             b.HasIndex(nameof(DevExpress.ExpressApp.Security.ISecurityUserLoginInfo.LoginProviderName), nameof(DevExpress.ExpressApp.Security.ISecurityUserLoginInfo.ProviderUserKey)).IsUnique();
+        });
+        modelBuilder.Entity<DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpCredential>(b => {
+            b.HasIndex(nameof(DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpCredential.UserId)).IsUnique();
         });
         modelBuilder.Entity<ModelDifference>()
             .HasMany(t => t.Aspects)

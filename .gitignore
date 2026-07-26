@@ -109,3 +109,6 @@ $RECYCLE.BIN/
 *.tmp
 *.temp
 ~$*
+
+# Claude Code local machine settings (permissions etc.) - not shared
+.claude/settings.local.json

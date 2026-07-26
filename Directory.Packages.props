@@ -22,6 +22,8 @@
     <PackageVersion Include="DevExpress.ExpressApp.Validation.Blazor" Version="25.1.9" />
     <PackageVersion Include="DevExpress.Persistent.Base" Version="25.1.9" />
     <PackageVersion Include="DevExpress.Persistent.BaseImpl.EFCore" Version="25.1.9" />
+    <PackageVersion Include="DevExpress.Reporting.Core" Version="25.1.9" />
+    <PackageVersion Include="Microsoft.AspNetCore.DataProtection.Abstractions" Version="8.0.11" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="4.10.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.10.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.10.0" />

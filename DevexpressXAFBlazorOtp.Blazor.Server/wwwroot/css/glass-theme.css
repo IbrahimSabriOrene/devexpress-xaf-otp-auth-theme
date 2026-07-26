@@ -835,6 +835,43 @@ body.glass-popup-open .dxbl-modal {
     box-shadow: var(--glass-shadow) !important;
 }
 
+/* Painting .dxbl-popup alone is not enough: DevExpress paints the actual surface on
+   .dxbl-modal-content (header + body + footer) from --dxbl-popup-bg, which the Fluent
+   *light* stylesheet resolves to #fffffe. That opaque white sits directly on top of the
+   glass panel above and hides it. Override the token instead of each element so header,
+   body, footer and the editors inside all resolve to the dark surface together. */
+body.glass-popup-open .dxbl-popup,
+body.glass-popup-open .dxbl-dialog {
+    --dxbl-popups-bg: var(--glass-panel-strong);
+    --dxbl-popups-color: var(--text-primary);
+    --dxbl-popup-bg: var(--glass-panel-strong);
+    --dxbl-popup-color: var(--text-primary);
+    --dxbl-popup-border-color: var(--glass-border-soft);
+    --dxbl-popups-header-color: var(--text-primary);
+    --dxbl-text-edit-color: var(--text-primary);
+}
+
+body.glass-popup-open .dxbl-modal-content,
+body.glass-popup-open .dxbl-modal-body,
+body.glass-popup-open .dxbl-modal-footer,
+body.glass-popup-open .dxbl-modal-header {
+    background-color: transparent !important;
+    color: var(--text-primary);
+}
+
+/* Footer buttons: the .glass-main button rules cannot reach here, because popups render
+   in dxbl-popup-root at the end of <body>, outside the app shell. Without this the
+   secondary button keeps the Fluent light theme's white fill. */
+body.glass-popup-open .dxbl-popup .dxbl-btn-secondary {
+    border: 1px solid var(--glass-border-soft) !important;
+    background: var(--glass-panel-strong) !important;
+    color: var(--text-primary) !important;
+}
+
+body.glass-popup-open .dxbl-popup .dxbl-btn-secondary:hover {
+    background: var(--accent-soft) !important;
+}
+
 body.glass-popup-open .dxbl-popup-header,
 body.glass-popup-open .dxbl-dialog-header {
     background: color-mix(in srgb, var(--glass-panel-strong), transparent 10%) !important;
@@ -847,7 +884,10 @@ body.glass-popup-open .dxbl-dialog-content {
     color: var(--text-primary) !important;
 }
 
-body.glass-popup-open .dxbl-modal,
+/* Blur the dialog surface only. Do NOT add .dxbl-modal here: that is the zero-size inline
+   wrapper element, and a non-none backdrop-filter makes it the containing block for its
+   position:fixed child .dxbl-modal-root. That child sizes itself with width/height:100%,
+   so it would collapse to the wrapper's ~2x21px box and clip every modal out of view. */
 body.glass-popup-open .dxbl-popup,
 body.glass-popup-open .dxbl-dialog {
     backdrop-filter: blur(20px);
@@ -857,6 +897,129 @@ body.glass-popup-open .dxbl-dialog {
 body.glass-popup-open .dxbl-modal-backdrop,
 body.glass-popup-open .dxbl-overlay {
     background: rgba(13, 24, 44, 0.32) !important;
+}
+
+/* ============================================================
+   Authenticator enrollment popup ("Set Up Authenticator App").
+
+   Scoped with :has() on the manual-entry-key caption, which XAF
+   emits as .xaf-item-<lowercased-property-name>. That keeps every
+   rule below off all other XAF popups without needing a custom
+   view or a marker class threaded through the controller.
+   ============================================================ */
+   NOTE ON TOKENS: this file declares two :root vocabularies. The popup rules above use
+   the second one (--text-primary / --accent / --radius-panel), so these do too. Mixing in
+   the first set (--glass-text, --glass-border) renders colours that are close but visibly
+   off-theme.
+   ============================================================ */
+.xafPopup:has(.xaf-item-manualentrykey) {
+    --auth-field-radius: var(--radius-control);
+}
+
+/* Narrower than the default popup: this is a single vertical task,
+   and full-width form rows leave the QR marooned in whitespace. */
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-modal-body .dxbl-fl {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 4px 0 8px;
+}
+
+/* Captions carry the instructions, so give them body-text weight
+   rather than the muted micro-label treatment used elsewhere. */
+/* Centred to match the QR plate and the centred field text below it — the dialog reads as
+   one centred column, so left-aligned captions break the axis. */
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-fl-cpt {
+    display: block;
+    width: 100%;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--text-primary) !important;
+    white-space: normal;
+}
+
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-fl-item {
+    margin-bottom: 22px;
+}
+
+/* --- QR code ------------------------------------------------
+   Deliberately NOT glass: a QR needs a light quiet zone and high
+   contrast to scan. The white plate is functional, not stylistic. */
+.xafPopup:has(.xaf-item-manualentrykey) .xaf-image-editor,
+.xafPopup:has(.xaf-item-manualentrykey) .xaf-image-container,
+.xafPopup:has(.xaf-item-manualentrykey) .img-thumbnail {
+    display: flex;
+    justify-content: center;
+    background: none;
+    border: 0;
+    padding: 0;
+}
+
+.xafPopup:has(.xaf-item-manualentrykey) img.xaf-component-image {
+    width: 208px;
+    height: 208px;
+    padding: 14px;
+    border-radius: var(--radius-panel);
+    background: #fff;
+    box-shadow: var(--glass-shadow);
+}
+
+/* Upload / clear / context-menu affordances belong to the generic image
+   editor. The code here is generated and read-only, so they are noise —
+   and the menu overlay stretches the full row width, swallowing clicks. */
+.xafPopup:has(.xaf-item-manualentrykey) .xaf-image-overlay,
+.xafPopup:has(.xaf-item-manualentrykey) .xaf-image-button {
+    display: none !important;
+}
+
+/* --- Secret + code inputs -----------------------------------
+   Both hold machine-generated character strings that get read aloud,
+   compared, or typed one glyph at a time — monospace with generous
+   tracking so 0/O and 1/I stay distinguishable. */
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-text-edit {
+    border-radius: var(--auth-field-radius);
+}
+
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-fl-item:has(.xaf-item-manualentrykey) input,
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-fl-item:has(.xaf-item-verificationcode) input {
+    font-family: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+    text-align: center;
+    letter-spacing: 0.14em;
+}
+
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-fl-item:has(.xaf-item-manualentrykey) input {
+    font-size: 0.95rem;
+    color: var(--text-muted) !important;
+}
+
+/* The verification code is the one thing the user actually types —
+   make it the visual focal point of the dialog. */
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-fl-item:has(.xaf-item-verificationcode) input {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em; /* re-centres text that trailing letter-spacing pushes left */
+    padding-top: 10px;
+    padding-bottom: 10px;
+    color: var(--text-primary) !important;
+}
+
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-fl-item:has(.xaf-item-verificationcode) .dxbl-text-edit {
+    border-color: var(--glass-border);
+    background: var(--glass-panel-strong);
+}
+
+.xafPopup:has(.xaf-item-manualentrykey) .dxbl-fl-item:has(.xaf-item-verificationcode) .dxbl-text-edit:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .xafPopup:has(.xaf-item-manualentrykey) .dxbl-text-edit {
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
 }
 
 .glass-main .dxbl-form-layout .dxbl-text,
@@ -1113,12 +1276,12 @@ body.glass-busy .xaf-loading-indicator {
 .dxbl-dark .glass-sidebar,
 .dxbl-dark .glass-content-host,
 .dxbl-dark .glass-toolbar-host {
-    color: var(--glass-text);
+    color: var(--text-primary);
 }
 
 .dxbl-dark .glass-main .xaf-caption,
 .dxbl-dark .glass-main label {
-    color: var(--glass-text-muted) !important;
+    color: var(--text-muted) !important;
 }
 
 @media (max-width: 1040px) {

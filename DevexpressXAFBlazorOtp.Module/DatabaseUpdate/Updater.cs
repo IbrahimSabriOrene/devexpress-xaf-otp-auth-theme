@@ -71,6 +71,9 @@ public class Updater : ModuleUpdater {
         }
 
         string adminUserName = TenantName != null ? $"Admin@{TenantName}" : "Admin";
+        // The host super administrator cannot use OTP: TwoFactorAuth is a tenant-only type and
+        // is not part of the host database's service DbContext. See the OTP guard in Startup.cs.
+        var adminOtpType = TenantName != null ? OtpType.Sms : OtpType.NA;
         var existingAdminUser = userManager.FindUserByName<ApplicationUser>(ObjectSpace, adminUserName);
         if(existingAdminUser == null) {
             // Set a password if the standard authentication type is used
@@ -78,11 +81,11 @@ public class Updater : ModuleUpdater {
             _ = userManager.CreateUser<ApplicationUser>(ObjectSpace, adminUserName, EmptyPassword, (user) => {
                 // Add the Administrators role to the user
                 user.Roles.Add(adminRole);
-                user.OtpType = OtpType.Sms;
+                user.OtpType = adminOtpType;
             });
         }
         else {
-            existingAdminUser.OtpType = OtpType.Sms;
+            existingAdminUser.OtpType = adminOtpType;
         }
 
         ObjectSpace.CommitChanges(); //This line persists created object(s).
