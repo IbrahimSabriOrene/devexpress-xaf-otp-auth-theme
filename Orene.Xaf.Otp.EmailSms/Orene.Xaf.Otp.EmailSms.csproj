@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <Configurations>Debug;Release;EasyTest</Configurations>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Orene.Xaf.Otp.EmailSms</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PackageId>Orene.Xaf.Otp.EmailSms</PackageId>
+    <Description>
+      Delivered-code second factor (email, SMS, or anything else you can send a short code
+      over) for Orene.Xaf.Otp.Core. Stores only a PBKDF2 hash of each issued code.
+    </Description>
+    <Version>1.0.0</Version>
+    <Authors>Ibrahim Sabri Orene</Authors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DevExpress.ExpressApp" />
+    <PackageReference Include="DevExpress.Persistent.Base" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Orene.Xaf.Otp.Core\Orene.Xaf.Otp.Core.csproj" />
+  </ItemGroup>
+</Project>

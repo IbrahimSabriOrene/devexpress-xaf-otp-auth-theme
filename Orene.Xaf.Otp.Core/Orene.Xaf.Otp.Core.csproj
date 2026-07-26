@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <Configurations>Debug;Release;EasyTest</Configurations>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Orene.Xaf.Otp</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PackageId>Orene.Xaf.Otp.Core</PackageId>
+    <Description>
+      Second-factor (OTP) authentication for DevExpress XAF. Contains the logon parameters,
+      the logon controller, and the factor-provider registry. UI-platform neutral: it takes no
+      dependency on Blazor or WinForms, and no dependency on any particular factor.
+    </Description>
+    <Version>1.0.0</Version>
+    <Authors>Ibrahim Sabri Orene</Authors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DevExpress.ExpressApp" />
+    <PackageReference Include="DevExpress.ExpressApp.ConditionalAppearance" />
+    <PackageReference Include="DevExpress.ExpressApp.Security" />
+    <PackageReference Include="DevExpress.Persistent.Base" />
+  </ItemGroup>
+</Project>

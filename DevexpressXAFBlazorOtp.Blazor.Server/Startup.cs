@@ -11,12 +11,9 @@ using DevexpressXAFBlazorOtp.Blazor.Server.Services;
 using DevExpress.Persistent.BaseImpl.EF.PermissionPolicy;
 using DevExpress.ExpressApp.MultiTenancy;
 using Microsoft.Extensions.DependencyInjection;
-using DevexpressXAFBlazorOtp.Authenticator.BusinessObjects;
-using DevexpressXAFBlazorOtp.Authenticator.Totp;
-using DevexpressXAFBlazorOtp.Module.Authentication;
-using DevexpressXAFBlazorOtp.Module.BusinessObjects;
-using DevexpressXAFBlazorOtp.Module.Utilities;
-using Microsoft.AspNetCore.DataProtection;
+using DevexpressXAFBlazorOtp.Authenticator;
+using Orene.Xaf.Otp;
+using Orene.Xaf.Otp.EmailSms;
 
 namespace DevexpressXAFBlazorOtp.Blazor.Server;
 
@@ -26,102 +23,6 @@ public class Startup {
     }
 
     public IConfiguration Configuration { get; }
-
-    // The OTP handlers below turn any failure into a generic ValidationError so the login form
-    // never leaks internals to the user. Log the real exception first — without this, causes
-    // such as a missing table in the current tenant's database are invisible.
-    private static void LogOtpFailure(ValidateUserContext context, ApplicationUser user, Exception exception, string flow) {
-        context.ServiceProvider.GetService<ILoggerFactory>()
-            ?.CreateLogger(typeof(Startup).FullName!)
-            .LogError(exception, "OTP verification ({Flow}) failed for user '{UserName}'.", flow, user.UserName);
-    }
-
-    // Handles the OTP step for users whose second factor is an authenticator app (TOTP),
-    // as opposed to the Email/Sms flow handled inline in ConfigureServices. Mirrors that
-    // flow's shape: first pass flips IsOtpStep and blocks with an empty-text exception;
-    // second pass verifies the submitted code (or a one-time recovery code) and clears
-    // IsOtpStep on success.
-    private static void HandleAuthenticatorOtp(ValidateUserContext context, AuthenticationOtpLogonParameters logonParameters, ApplicationUser user) {
-        try {
-            var nonSecuredFactory = context.ServiceProvider.GetRequiredService<INonSecuredObjectSpaceFactory>();
-
-            if(!logonParameters.IsOtpStep) {
-                using var checkObjectSpace = nonSecuredFactory.CreateNonSecuredObjectSpace(typeof(UserTotpCredential));
-                bool isEnrolled = checkObjectSpace.GetObjectsQuery<UserTotpCredential>()
-                    .Any(c => c.UserId == user.ID && c.IsConfirmed);
-                if(!isEnrolled) {
-                    context.ValidationError = new AuthenticationException(
-                        user.UserName,
-                        "Authenticator app is not set up for this account.");
-                    return;
-                }
-
-                logonParameters.IsOtpStep = true;
-                logonParameters.CachedPassword = logonParameters.Password;
-                logonParameters.OtpCode = null;
-                // Match the Email/Sms flow: block the first submit without showing an exception text.
-                context.ValidationError = new AuthenticationException(user.UserName, string.Empty);
-                return;
-            }
-
-            using var objectSpace = nonSecuredFactory.CreateNonSecuredObjectSpace(typeof(UserTotpCredential));
-            var credential = objectSpace.GetObjectsQuery<UserTotpCredential>()
-                .FirstOrDefault(c => c.UserId == user.ID && c.IsConfirmed);
-            if(credential == null) {
-                context.ValidationError = new AuthenticationException(
-                    user.UserName,
-                    "Authenticator app is not set up for this account.");
-                return;
-            }
-
-            var protector = context.ServiceProvider.GetRequiredService<IDataProtectionProvider>()
-                .CreateProtector("DevexpressXAFBlazorOtp.Authenticator.TotpSecret");
-            var secret = Base32.Decode(protector.Unprotect(credential.EncryptedSecret));
-
-            long? lastAcceptedStep = credential.LastUsedStepUtc.HasValue
-                ? new DateTimeOffset(DateTime.SpecifyKind(credential.LastUsedStepUtc.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() / TotpGenerator.DefaultTimeStepSeconds
-                : null;
-
-            var validation = TotpGenerator.ValidateCode(secret, logonParameters.OtpCode, DateTimeOffset.UtcNow, lastAcceptedStep: lastAcceptedStep);
-            if(validation.IsValid) {
-                credential.LastUsedStepUtc = DateTimeOffset.FromUnixTimeSeconds(validation.MatchedStep!.Value * TotpGenerator.DefaultTimeStepSeconds).UtcDateTime;
-                objectSpace.CommitChanges();
-
-                logonParameters.IsOtpStep = false;
-                logonParameters.OtpCode = null;
-                logonParameters.CachedPassword = null;
-                return;
-            }
-
-            // Fall back to a one-time recovery code.
-            using var recoveryObjectSpace = nonSecuredFactory.CreateNonSecuredObjectSpace(typeof(UserTotpRecoveryCode));
-            var matchingRecoveryCode = recoveryObjectSpace.GetObjectsQuery<UserTotpRecoveryCode>()
-                .Where(c => c.UserId == user.ID && !c.IsUsed)
-                .AsEnumerable()
-                .FirstOrDefault(c => RecoveryCodeHasher.Verify(logonParameters.OtpCode, c.CodeHash));
-
-            if(matchingRecoveryCode != null) {
-                matchingRecoveryCode.IsUsed = true;
-                matchingRecoveryCode.UsedOnUtc = DateTime.UtcNow;
-                recoveryObjectSpace.CommitChanges();
-
-                logonParameters.IsOtpStep = false;
-                logonParameters.OtpCode = null;
-                logonParameters.CachedPassword = null;
-                return;
-            }
-
-            context.ValidationError = new AuthenticationException(
-                user.UserName,
-                "The verification code is invalid or has expired.");
-        }
-        catch(Exception ex) {
-            LogOtpFailure(context, user, ex, "authenticator");
-            context.ValidationError = new AuthenticationException(
-                user.UserName,
-                "Unable to process authenticator verification. Please try again.");
-        }
-    }
 
     private static void ConfigureDatabaseProvider(DbContextOptionsBuilder options, string connectionString, string databaseProvider) {
         if(string.Equals(databaseProvider, "SqlServer", StringComparison.OrdinalIgnoreCase)) {
@@ -203,100 +104,32 @@ public class Startup {
                 })
                 .AddPasswordAuthentication(options => {
                     options.IsSupportChangePassword = true;
-                    options.LogonParametersType = typeof(AuthenticationOtpLogonParameters);
-                    options.Events.OnUserValidated += context => {
-                        if(context.LogonParameters is not AuthenticationOtpLogonParameters logonParameters) {
-                            return;
-                        }
-                        if(context.User is not ApplicationUser user) {
-                            return;
-                        }
-
+                    options.UseOtp(otp => {
                         // Host User Interface mode (no tenant resolved, e.g. the 'Admin' super
                         // administrator). The host database is served by XAF's built-in service
                         // DbContext, which only knows Tenant / ModelDifference / ModuleInfo /
                         // PermissionPolicyRole / ApplicationUser / ApplicationUserLoginInfo:
                         // "Modules that register their own persistent types do not work in Host
                         // User Interface mode" (https://docs.devexpress.com/eXpressAppFramework/404436/multitenancy).
-                        // TwoFactorAuth and UserTotpCredential are tenant-only types, so there is
-                        // no second factor to enforce here.
-                        if(context.ServiceProvider.GetService<ITenantProvider>()?.TenantId == null) {
-                            return;
-                        }
-
-                        if(user.OtpType is OtpType.NA or OtpType.Bypass) {
-                            return;
-                        }
-
-                        if(user.OtpType == OtpType.Authenticator) {
-                            HandleAuthenticatorOtp(context, logonParameters, user);
-                            return;
-                        }
-
-                        try {
-                            var nonSecuredFactory = context.ServiceProvider.GetRequiredService<INonSecuredObjectSpaceFactory>();
-                            using var nonSecuredObjectSpace = nonSecuredFactory.CreateNonSecuredObjectSpace(typeof(TwoFactorAuth));
-                            var nowUtc = DateTime.UtcNow;
-
-                            var activeOtp = nonSecuredObjectSpace.GetObjectsQuery<TwoFactorAuth>()
-                                .Where(x => x.UserId == user.ID && !x.IsUsed && x.ExpireDate > nowUtc)
-                                .OrderByDescending(x => x.CreatedOnUtc)
-                                .FirstOrDefault();
-
-                            if(logonParameters.IsOtpStep) {
-                                if(!string.IsNullOrWhiteSpace(logonParameters.OtpCode)
-                                    && activeOtp != null
-                                    && OtpHashHelper.Verify(logonParameters.OtpCode, activeOtp.OtpCode)) {
-                                    activeOtp.IsUsed = true;
-                                    nonSecuredObjectSpace.CommitChanges();
-                                    logonParameters.IsOtpStep = false;
-                                    logonParameters.OtpCode = null;
-                                    logonParameters.CachedPassword = null;
-                                    return;
-                                }
-
-                                context.ValidationError = new AuthenticationException(
-                                    user.UserName,
-                                    "The verification code is invalid or has expired.");
-                                return;
-                            }
-
-                            if(activeOtp == null) {
-                                // For demo/tutorial purposes this sample uses a static code.
-                                // Replace this with an email/SMS sender in production.
-                                const string otpCode = "13579";
-
-                                foreach(var staleOtp in nonSecuredObjectSpace.GetObjectsQuery<TwoFactorAuth>()
-                                            .Where(x => x.UserId == user.ID && !x.IsUsed)) {
-                                    staleOtp.IsUsed = true;
-                                }
-
-                                var newRecord = nonSecuredObjectSpace.CreateObject<TwoFactorAuth>();
-                                newRecord.UserId = user.ID;
-                                newRecord.OtpCode = OtpHashHelper.Hash(otpCode);
-                                newRecord.IsUsed = false;
-                                newRecord.CreatedOnUtc = nowUtc;
-                                newRecord.ExpireDate = nowUtc.AddMinutes(2);
-                                nonSecuredObjectSpace.CommitChanges();
-                            }
-
-                            logonParameters.IsOtpStep = true;
-                            logonParameters.CachedPassword = logonParameters.Password;
-                            logonParameters.OtpCode = null;
-                            // Match EpochxInsights behavior: block the first submit without showing an exception text.
-                            context.ValidationError = new AuthenticationException(
-                                user.UserName,
-                                string.Empty);
-                        }
-                        catch(Exception ex) {
-                            LogOtpFailure(context, user, ex, "email/sms");
-                            context.ValidationError = new AuthenticationException(
-                                user.UserName,
-                                "Unable to process OTP verification. Please try again.");
-                        }
-                    };
+                        // TwoFactorAuth and UserTotpCredential are tenant-only types, so there
+                        // is no second factor to enforce here.
+                        otp.SkipChallenge = (serviceProvider, _) =>
+                            serviceProvider.GetService<ITenantProvider>()?.TenantId == null;
+                    });
                 });
         });
+
+        // Which factors this application offers. Core dispatches on the name returned by
+        // ApplicationUser's IOtpUser implementation; adding a factor is a registration here,
+        // not a change to any of the OTP packages.
+        services.AddOtpDeliveredCodeFactor(OtpFactorNames.Email);
+        services.AddOtpDeliveredCodeFactor(OtpFactorNames.Sms);
+        services.AddSingleton<IOtpFactorProvider, AuthenticatorOtpFactorProvider>();
+
+        // Demo delivery: logs the code instead of sending it, and always issues 13579 so the
+        // sample stays reproducible. Replace both registrations in a real deployment.
+        services.AddSingleton<IOtpCodeSender, DemoOtpCodeSender>();
+        services.AddSingleton<IOtpCodeGenerator, DemoOtpCodeGenerator>();
         var authentication = services.AddAuthentication(options => {
             options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
         });

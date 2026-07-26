@@ -18,4 +18,7 @@
     <PackageReference Include="DevExpress.Reporting.Core" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.Abstractions" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Orene.Xaf.Otp.Core\Orene.Xaf.Otp.Core.csproj" />
+  </ItemGroup>
 </Project>

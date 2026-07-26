@@ -7,7 +7,6 @@ using DevExpress.ExpressApp.Blazor.SystemModule;
 using DevExpress.ExpressApp.SystemModule;
 using DevExpress.ExpressApp.Templates;
 using DevexpressXAFBlazorOtp.Blazor.Server.Templates;
-using DevexpressXAFBlazorOtp.Module.Authentication;
 using DevexpressXAFBlazorOtp.Module.BusinessObjects;
 using Microsoft.EntityFrameworkCore;
 using DevExpress.ExpressApp.EFCore;
@@ -57,7 +56,7 @@ public class DevexpressXAFBlazorOtpBlazorApplication : BlazorApplication {
     protected override bool OnLogonFailed(object logonParameters, Exception e) {
         // OTP challenge step intentionally blocks initial submit to switch UI into OTP mode.
         // Treat this branch as handled to avoid showing "logon failed" text.
-        if(logonParameters is AuthenticationOtpLogonParameters otpLogonParameters && otpLogonParameters.IsOtpStep) {
+        if(logonParameters is Orene.Xaf.Otp.OtpLogonParameters otpLogonParameters && otpLogonParameters.IsOtpStep) {
             return true;
         }
         return base.OnLogonFailed(logonParameters, e);

@@ -1,8 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace DevexpressXAFBlazorOtp.Module.Utilities;
+namespace Orene.Xaf.Otp.EmailSms;
 
+/// <summary>
+/// PBKDF2 hashing for issued codes, in <c>iterations.salt.key</c> form so that the work factor
+/// travels with the hash and can be raised later without invalidating stored values.
+/// </summary>
 public static class OtpHashHelper {
     private const int SaltSize = 16;
     private const int KeySize = 32;
@@ -24,7 +28,7 @@ public static class OtpHashHelper {
         return $"{Iterations}.{Convert.ToBase64String(salt)}.{Convert.ToBase64String(key)}";
     }
 
-    public static bool Verify(string otp, string hashedValue) {
+    public static bool Verify(string? otp, string? hashedValue) {
         if(string.IsNullOrWhiteSpace(otp) || string.IsNullOrWhiteSpace(hashedValue)) {
             return false;
         }
@@ -40,7 +44,7 @@ public static class OtpHashHelper {
             salt = Convert.FromBase64String(parts[1]);
             expectedKey = Convert.FromBase64String(parts[2]);
         }
-        catch {
+        catch(FormatException) {
             return false;
         }
 

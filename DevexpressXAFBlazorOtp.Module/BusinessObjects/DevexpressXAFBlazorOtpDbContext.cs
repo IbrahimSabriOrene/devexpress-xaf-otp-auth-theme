@@ -40,7 +40,9 @@ public class DevexpressXAFBlazorOtpEFCoreDbContext : DbContext {
     public DbSet<PermissionPolicyRole> Roles { get; set; }
     public DbSet<DevexpressXAFBlazorOtp.Module.BusinessObjects.ApplicationUser> Users { get; set; }
     public DbSet<DevexpressXAFBlazorOtp.Module.BusinessObjects.ApplicationUserLoginInfo> UserLoginsInfo { get; set; }
-    public DbSet<DevexpressXAFBlazorOtp.Module.BusinessObjects.TwoFactorAuth> TwoFactorAuths { get; set; }
+    // Pinned to the "TwoFactorAuths" table by [Table] on the entity, so moving the type into
+    // the Orene.Xaf.Otp.EmailSms package leaves the existing schema untouched.
+    public DbSet<Orene.Xaf.Otp.EmailSms.BusinessObjects.TwoFactorAuth> TwoFactorAuths { get; set; }
     public DbSet<DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpCredential> UserTotpCredentials { get; set; }
     public DbSet<DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpRecoveryCode> UserTotpRecoveryCodes { get; set; }
 
