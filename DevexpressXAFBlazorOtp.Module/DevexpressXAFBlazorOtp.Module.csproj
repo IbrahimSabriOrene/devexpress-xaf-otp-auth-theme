@@ -20,7 +20,6 @@
     <PackageReference Include="DevExpress.ExpressApp.ConditionalAppearance" />
     <PackageReference Include="DevExpress.ExpressApp.EFCore" />
     <PackageReference Include="DevExpress.ExpressApp.MultiTenancy.EFCore" />
-    <PackageReference Include="DevExpress.ExpressApp.Objects" />
     <PackageReference Include="DevExpress.ExpressApp.Security" />
     <PackageReference Include="DevExpress.ExpressApp.Validation" />
     <PackageReference Include="DevExpress.Persistent.Base" />
