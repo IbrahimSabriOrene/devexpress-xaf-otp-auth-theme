@@ -1,8 +1,8 @@
 using System.Text;
-using DevexpressXAFBlazorOtp.Authenticator.Totp;
+using Orene.Xaf.Otp.Authenticator.Totp;
 using Xunit;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.Tests;
+namespace Orene.Xaf.Otp.Authenticator.Tests;
 
 public class Base32Tests {
     // RFC 4648 test vectors (section 10).

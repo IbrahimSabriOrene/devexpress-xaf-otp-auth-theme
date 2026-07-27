@@ -1,4 +1,4 @@
-namespace DevexpressXAFBlazorOtp.Authenticator.Totp;
+namespace Orene.Xaf.Otp.Authenticator.Totp;
 
 // Builds the otpauth:// URI understood by Google Authenticator, Microsoft Authenticator, etc.
 // Format: https://github.com/google/google-authenticator/wiki/Key-Uri-Format

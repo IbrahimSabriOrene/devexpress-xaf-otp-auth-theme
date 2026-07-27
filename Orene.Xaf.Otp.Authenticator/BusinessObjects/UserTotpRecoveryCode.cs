@@ -1,11 +1,13 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.BusinessObjects;
+namespace Orene.Xaf.Otp.Authenticator.BusinessObjects;
 
-// One-time backup codes for a user's TOTP enrollment, generated once at confirmation time.
-// Linked to the user (not to UserTotpCredential) via a bare UserId, same rationale as
-// UserTotpCredential.UserId.
+// One-time backup codes for a user's TOTP enrollment, issued at confirmation time and
+// re-issuable afterwards. Linked to the user (not to UserTotpCredential) via a bare UserId,
+// same rationale as UserTotpCredential.UserId. Table name pinned for the same reason too.
+[Table("UserTotpRecoveryCodes")]
 public class UserTotpRecoveryCode {
     [Browsable(false)]
     public virtual Guid ID { get; protected set; }

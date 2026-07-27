@@ -3,7 +3,7 @@ using DevExpress.ExpressApp.DC;
 using DevExpress.ExpressApp.Model;
 using DevExpress.Persistent.Base;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.NonPersistentObjects;
+namespace Orene.Xaf.Otp.Authenticator.NonPersistentObjects;
 
 // Transient wizard object backing the "Set Up Authenticator App" popup: holds the freshly
 // generated QR code / manual entry key, and collects the verification code the user types

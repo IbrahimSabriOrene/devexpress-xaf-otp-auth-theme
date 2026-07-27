@@ -1,5 +1,6 @@
 using DevExpress.ExpressApp;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Orene.Xaf.Otp.EmailSms.BusinessObjects;
 
@@ -11,9 +12,9 @@ namespace Orene.Xaf.Otp.EmailSms;
 /// <see cref="FactorName"/>.
 /// </summary>
 public sealed class EmailSmsOtpFactorProvider : IOtpFactorProvider {
-    private readonly IOptions<OtpEmailSmsOptions> options;
+    private readonly IOptionsMonitor<OtpEmailSmsOptions> options;
 
-    public EmailSmsOtpFactorProvider(string factorName, IOptions<OtpEmailSmsOptions> options) {
+    public EmailSmsOtpFactorProvider(string factorName, IOptionsMonitor<OtpEmailSmsOptions> options) {
         ArgumentException.ThrowIfNullOrWhiteSpace(factorName);
         FactorName = factorName;
         this.options = options;
@@ -21,8 +22,15 @@ public sealed class EmailSmsOtpFactorProvider : IOtpFactorProvider {
 
     public string FactorName { get; }
 
+    /// <summary>
+    /// Options registered under this factor's name, so that each channel is configured
+    /// independently. Falls back to defaults when the channel was registered without a
+    /// configure delegate.
+    /// </summary>
+    private OtpEmailSmsOptions Settings => options.Get(FactorName);
+
     public OtpChallengeResult BeginChallenge(OtpFactorContext context) {
-        var settings = options.Value;
+        var settings = Settings;
         var factory = context.ServiceProvider.GetRequiredService<INonSecuredObjectSpaceFactory>();
         using var objectSpace = factory.CreateNonSecuredObjectSpace(typeof(TwoFactorAuth));
 
@@ -54,7 +62,7 @@ public sealed class EmailSmsOtpFactorProvider : IOtpFactorProvider {
 
         var record = objectSpace.CreateObject<TwoFactorAuth>();
         record.UserId = context.UserId;
-        record.OtpCode = OtpHashHelper.Hash(code);
+        record.OtpCode = OtpSecretHasher.Hash(code);
         record.IsUsed = false;
         record.CreatedOnUtc = nowUtc;
         record.ExpireDate = expiresOnUtc;
@@ -64,12 +72,21 @@ public sealed class EmailSmsOtpFactorProvider : IOtpFactorProvider {
             sender.Send(new OtpCodeDeliveryContext(
                 context.ServiceProvider, context.User, context.UserName, FactorName, code, expiresOnUtc));
         }
-        catch(Exception) {
+        catch(Exception exception) {
             // The code is committed but undeliverable. Burn it rather than leaving a valid
             // code the user never received.
             record.IsUsed = true;
             objectSpace.CommitChanges();
-            throw;
+
+            // Logged here rather than rethrown: rethrowing would surface as the caller's
+            // generic "unexpected error", which tells the user nothing and buries the cause.
+            // "Could not send" is both accurate and actionable, and the exception still
+            // reaches the log for whoever has to work out why the gateway refused it.
+            context.ServiceProvider.GetService<ILoggerFactory>()
+                ?.CreateLogger(typeof(EmailSmsOtpFactorProvider).FullName!)
+                .LogError(exception, "Could not deliver the '{Factor}' code to user '{UserName}'.",
+                    FactorName, context.UserName);
+            return OtpChallengeResult.Fail(settings.DeliveryFailedMessage);
         }
 
         return OtpChallengeResult.Issued();
@@ -84,7 +101,7 @@ public sealed class EmailSmsOtpFactorProvider : IOtpFactorProvider {
         using var objectSpace = factory.CreateNonSecuredObjectSpace(typeof(TwoFactorAuth));
 
         var activeOtp = FindActiveCode(objectSpace, context.UserId, DateTime.UtcNow);
-        if(activeOtp == null || !OtpHashHelper.Verify(code, activeOtp.OtpCode)) {
+        if(activeOtp == null || !OtpSecretHasher.Verify(code, activeOtp.OtpCode)) {
             return OtpVerificationResult.Fail("The verification code is invalid or has expired.");
         }
 

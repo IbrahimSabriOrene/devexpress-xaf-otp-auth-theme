@@ -7,8 +7,14 @@ public sealed class OtpEmailSmsOptions {
     /// <summary>
     /// Number of digits in a generated code. Ignored if a custom
     /// <see cref="IOtpCodeGenerator"/> is registered.
+    /// <para>
+    /// Six is the length RFC 4226 specifies and what users expect from every other second
+    /// factor they own. Each digit dropped divides the guessing space by ten, which matters
+    /// because a code stays valid for <see cref="Lifetime"/> regardless of how many sign-ins
+    /// are attempted against it.
+    /// </para>
     /// </summary>
-    public int CodeLength { get; set; } = 5;
+    public int CodeLength { get; set; } = 6;
 
     /// <summary>How long an issued code stays valid.</summary>
     public TimeSpan Lifetime { get; set; } = TimeSpan.FromMinutes(2);

@@ -2,7 +2,7 @@ using System.ComponentModel;
 using DevExpress.ExpressApp.DC;
 using DevExpress.Persistent.Base;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.NonPersistentObjects;
+namespace Orene.Xaf.Otp.Authenticator.NonPersistentObjects;
 
 // Shown once, immediately after a successful enrollment, to let the user save their
 // one-time recovery codes. The codes themselves are never persisted in plain text - only

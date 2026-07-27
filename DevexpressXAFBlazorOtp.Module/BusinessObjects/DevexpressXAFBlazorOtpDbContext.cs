@@ -43,8 +43,8 @@ public class DevexpressXAFBlazorOtpEFCoreDbContext : DbContext {
     // Pinned to the "TwoFactorAuths" table by [Table] on the entity, so moving the type into
     // the Orene.Xaf.Otp.EmailSms package leaves the existing schema untouched.
     public DbSet<Orene.Xaf.Otp.EmailSms.BusinessObjects.TwoFactorAuth> TwoFactorAuths { get; set; }
-    public DbSet<DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpCredential> UserTotpCredentials { get; set; }
-    public DbSet<DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpRecoveryCode> UserTotpRecoveryCodes { get; set; }
+    public DbSet<Orene.Xaf.Otp.Authenticator.BusinessObjects.UserTotpCredential> UserTotpCredentials { get; set; }
+    public DbSet<Orene.Xaf.Otp.Authenticator.BusinessObjects.UserTotpRecoveryCode> UserTotpRecoveryCodes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         base.OnModelCreating(modelBuilder);
@@ -56,8 +56,17 @@ public class DevexpressXAFBlazorOtpEFCoreDbContext : DbContext {
         modelBuilder.Entity<DevexpressXAFBlazorOtp.Module.BusinessObjects.ApplicationUserLoginInfo>(b => {
             b.HasIndex(nameof(DevExpress.ExpressApp.Security.ISecurityUserLoginInfo.LoginProviderName), nameof(DevExpress.ExpressApp.Security.ISecurityUserLoginInfo.ProviderUserKey)).IsUnique();
         });
-        modelBuilder.Entity<DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpCredential>(b => {
-            b.HasIndex(nameof(DevexpressXAFBlazorOtp.Authenticator.BusinessObjects.UserTotpCredential.UserId)).IsUnique();
+        modelBuilder.Entity<Orene.Xaf.Otp.Authenticator.BusinessObjects.UserTotpCredential>(b => {
+            b.HasIndex(nameof(Orene.Xaf.Otp.Authenticator.BusinessObjects.UserTotpCredential.UserId)).IsUnique();
+        });
+        // Both of these are looked up by UserId on every sign-in that uses the factor, and
+        // neither table is ever pruned, so without an index the scan cost grows with history.
+        // Not unique: a user accumulates many issued codes and holds ten recovery codes.
+        modelBuilder.Entity<Orene.Xaf.Otp.EmailSms.BusinessObjects.TwoFactorAuth>(b => {
+            b.HasIndex(nameof(Orene.Xaf.Otp.EmailSms.BusinessObjects.TwoFactorAuth.UserId));
+        });
+        modelBuilder.Entity<Orene.Xaf.Otp.Authenticator.BusinessObjects.UserTotpRecoveryCode>(b => {
+            b.HasIndex(nameof(Orene.Xaf.Otp.Authenticator.BusinessObjects.UserTotpRecoveryCode.UserId));
         });
         modelBuilder.Entity<ModelDifference>()
             .HasMany(t => t.Aspects)

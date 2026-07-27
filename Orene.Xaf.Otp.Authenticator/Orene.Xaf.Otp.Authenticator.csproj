@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <Deterministic>false</Deterministic>
+    <AssemblyVersion>1.0.*</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Configurations>Debug;Release;EasyTest</Configurations>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Orene.Xaf.Otp.Authenticator</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PackageId>Orene.Xaf.Otp.Authenticator</PackageId>
+    <Description>
+      Authenticator-app (TOTP, RFC 6238) second factor for Orene.Xaf.Otp.Core. Stores the shared
+      secret under ASP.NET Core Data Protection and issues one-time recovery codes.
+    </Description>
+    <Version>1.0.0</Version>
+    <Authors>Ibrahim Sabri Orene</Authors>
+    <PackageTags>xaf;devexpress;otp;2fa;mfa;totp;authenticator;authentication;security</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/IbrahimSabriOrene/devexpress-xaf-otp-auth-theme</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/IbrahimSabriOrene/devexpress-xaf-otp-auth-theme</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- See the matching comment in Orene.Xaf.Otp.Core.csproj. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DevExpress.ExpressApp" />
+    <PackageReference Include="DevExpress.Persistent.Base" />
+    <PackageReference Include="DevExpress.Reporting.Core" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Orene.Xaf.Otp.Core\Orene.Xaf.Otp.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

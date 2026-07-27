@@ -11,9 +11,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevexpressXAFBlazorOtp.Blaz
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevexpressXAFBlazorOtp.E2E.Tests", "DevexpressXAFBlazorOtp.E2E.Tests\DevexpressXAFBlazorOtp.E2E.Tests.csproj", "{36746448-CB0E-8C33-DA7F-2E7F3900AE4C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevexpressXAFBlazorOtp.Authenticator", "DevexpressXAFBlazorOtp.Authenticator\DevexpressXAFBlazorOtp.Authenticator.csproj", "{E81A181D-C426-4C54-859E-6F261AFC64AC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orene.Xaf.Otp.Authenticator", "Orene.Xaf.Otp.Authenticator\Orene.Xaf.Otp.Authenticator.csproj", "{E81A181D-C426-4C54-859E-6F261AFC64AC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevexpressXAFBlazorOtp.Authenticator.Tests", "DevexpressXAFBlazorOtp.Authenticator.Tests\DevexpressXAFBlazorOtp.Authenticator.Tests.csproj", "{C95E6DE6-9908-475B-8FD3-E60565A2B7E4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orene.Xaf.Otp.Authenticator.Tests", "Orene.Xaf.Otp.Authenticator.Tests\Orene.Xaf.Otp.Authenticator.Tests.csproj", "{C95E6DE6-9908-475B-8FD3-E60565A2B7E4}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orene.Xaf.Otp.Core", "Orene.Xaf.Otp.Core\Orene.Xaf.Otp.Core.csproj", "{7D426424-7A8E-453D-BC0B-7FB64F99A96A}"
 EndProject

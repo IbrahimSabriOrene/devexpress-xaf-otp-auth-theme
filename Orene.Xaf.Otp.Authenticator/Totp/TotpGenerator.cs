@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.Totp;
+namespace Orene.Xaf.Otp.Authenticator.Totp;
 
 public readonly record struct TotpValidationResult(bool IsValid, long? MatchedStep);
 

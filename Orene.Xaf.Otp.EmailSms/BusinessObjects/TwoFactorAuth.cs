@@ -24,6 +24,16 @@ public class TwoFactorAuth {
     /// navigation property: this package cannot reference the consuming application's user
     /// class, and requiring a base class in order to get a foreign key would defeat the point
     /// of <see cref="IOtpUser"/> being a capability interface.
+    /// <para>
+    /// <b>Index this column.</b> Every sign-in through a delivered-code factor queries by it,
+    /// and rows are never pruned, so an unindexed column makes sign-in slower the longer the
+    /// application has been running. The index cannot be declared here without giving this
+    /// package a hard Entity Framework Core dependency that XPO adopters would inherit, so it
+    /// belongs in the consuming application's model configuration:
+    /// <code>
+    /// modelBuilder.Entity&lt;TwoFactorAuth&gt;(b => b.HasIndex(x => x.UserId));
+    /// </code>
+    /// </para>
     /// </summary>
     [Required]
     public virtual Guid UserId { get; set; }

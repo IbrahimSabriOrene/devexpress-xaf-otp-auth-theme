@@ -112,3 +112,9 @@ $RECYCLE.BIN/
 
 # Claude Code local machine settings (permissions etc.) - not shared
 .claude/settings.local.json
+
+# Per-session working notes - regenerated, not part of the project history
+SESSION_EXPORT_*.md
+
+# Data Protection key ring - private keys that decrypt stored TOTP secrets. Never commit.
+data-protection-keys/

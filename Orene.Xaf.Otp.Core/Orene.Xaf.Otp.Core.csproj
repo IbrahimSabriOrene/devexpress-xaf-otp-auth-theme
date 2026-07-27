@@ -16,6 +16,17 @@
     </Description>
     <Version>1.0.0</Version>
     <Authors>Ibrahim Sabri Orene</Authors>
+    <PackageTags>xaf;devexpress;otp;2fa;mfa;authentication;security</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/IbrahimSabriOrene/devexpress-xaf-otp-auth-theme</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/IbrahimSabriOrene/devexpress-xaf-otp-auth-theme</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <!-- The public surface is documented almost entirely in XML comments; without this they
+         are compiled away and adopters get bare signatures with no IntelliSense. CS1591 is
+         off because this file documents what is worth explaining rather than everything:
+         requiring a comment on every FactorName and CreatedOnUtc buys noise, not clarity. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="DevExpress.ExpressApp" />

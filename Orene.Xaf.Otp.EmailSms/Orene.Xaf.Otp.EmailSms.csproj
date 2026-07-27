@@ -15,6 +15,15 @@
     </Description>
     <Version>1.0.0</Version>
     <Authors>Ibrahim Sabri Orene</Authors>
+    <PackageTags>xaf;devexpress;otp;2fa;mfa;sms;email;authentication;security</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/IbrahimSabriOrene/devexpress-xaf-otp-auth-theme</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/IbrahimSabriOrene/devexpress-xaf-otp-auth-theme</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- See the matching comment in Orene.Xaf.Otp.Core.csproj. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="DevExpress.ExpressApp" />
@@ -22,5 +31,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Orene.Xaf.Otp.Core\Orene.Xaf.Otp.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>

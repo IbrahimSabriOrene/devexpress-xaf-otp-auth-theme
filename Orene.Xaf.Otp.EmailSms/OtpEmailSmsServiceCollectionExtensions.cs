@@ -21,13 +21,17 @@ public static class OtpEmailSmsServiceCollectionExtensions {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrWhiteSpace(factorName);
 
+        services.AddOptions<OtpEmailSmsOptions>(factorName);
         if(configure != null) {
-            services.Configure(configure);
+            // Named after the factor, not the default unnamed instance. With unnamed options
+            // every channel's configure delegate would land on one shared object — configuring
+            // a 10-minute lifetime for Email would silently give Sms one too, last call
+            // winning — which defeats the point of registering each channel separately.
+            services.Configure(factorName, configure);
         }
-        services.AddOptions<OtpEmailSmsOptions>();
 
         services.AddSingleton<IOtpFactorProvider>(sp =>
-            new EmailSmsOtpFactorProvider(factorName, sp.GetRequiredService<IOptions<OtpEmailSmsOptions>>()));
+            new EmailSmsOtpFactorProvider(factorName, sp.GetRequiredService<IOptionsMonitor<OtpEmailSmsOptions>>()));
         return services;
     }
 }

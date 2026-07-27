@@ -69,7 +69,7 @@ public static class OtpAuthenticationExtensions {
         if(provider == null) {
             Log(context, userName, factorName,
                 $"No {nameof(IOtpFactorProvider)} is registered for factor '{factorName}'.");
-            context.ValidationError = new AuthenticationException(userName, options.UnknownFactorMessage);
+            FailWithoutPenalty(context, userName, options.UnknownFactorMessage);
             return;
         }
 
@@ -82,6 +82,8 @@ public static class OtpAuthenticationExtensions {
                     Reset(logonParameters);
                     return;
                 }
+                // The one genuinely wrong credential in this method, and so the only failure
+                // allowed to count towards lockout. Left as a plain assignment on purpose.
                 context.ValidationError = new AuthenticationException(
                     userName, verification.ErrorMessage ?? options.InvalidCodeMessage);
                 return;
@@ -89,8 +91,11 @@ public static class OtpAuthenticationExtensions {
 
             var challenge = provider.BeginChallenge(factorContext);
             if(!challenge.IsChallengeIssued) {
-                context.ValidationError = new AuthenticationException(
-                    userName, challenge.ErrorMessage ?? options.UnknownFactorMessage);
+                // The factor could not be offered — an SMS gateway that is down, or a user
+                // marked as using a factor they never enrolled in. The user has supplied
+                // nothing wrong, so locking them out would turn an outage into an outage plus
+                // a lockout.
+                FailWithoutPenalty(context, userName, challenge.ErrorMessage ?? options.UnknownFactorMessage);
                 return;
             }
 
@@ -101,11 +106,56 @@ public static class OtpAuthenticationExtensions {
             // is what keeps the logon view from showing a red "logon failed" banner on what is
             // really just step one of two; the application's OnLogonFailed override recognises
             // IsOtpStep and treats it as handled.
-            context.ValidationError = new AuthenticationException(userName, string.Empty);
+            FailWithoutPenalty(context, userName, string.Empty);
         }
         catch(Exception exception) {
-            Log(context, userName, factorName, "OTP verification failed.", exception);
-            context.ValidationError = new AuthenticationException(userName, options.UnexpectedErrorMessage);
+            Log(context, userName, factorName, "The OTP factor threw.", exception);
+            FailWithoutPenalty(context, userName, options.UnexpectedErrorMessage);
+        }
+    }
+
+    /// <summary>
+    /// Blocks the sign-in without letting it count towards user lockout.
+    /// <para>
+    /// Every path through <see cref="Handle"/> except a genuinely wrong code fails for a
+    /// reason the user is not responsible for: step one of two completing normally, a factor
+    /// that could not be offered, a missing registration, a provider that threw. XAF charges
+    /// a failed-access attempt for any validation error regardless, so each of those has to
+    /// clear the counter explicitly or infrastructure problems would lock users out.
+    /// </para>
+    /// </summary>
+    private static void FailWithoutPenalty(ValidateUserContext context, string userName, string message) {
+        ClearAccessFailedCount(context.User);
+        context.ValidationError = new AuthenticationException(userName, message);
+    }
+
+    /// <summary>
+    /// Zeroes the user's failed-access counter, cancelling out the lockout strike XAF is
+    /// about to charge for the validation error the caller is setting.
+    /// <para>
+    /// Not cosmetic. <c>AuthenticationStandard.Authenticate</c> treats any
+    /// <c>ValidationError</c> coming out of <c>OnUserValidated</c> as a failed sign-in and
+    /// calls <c>IUserLockout.AccessFailed</c>, which increments a counter that has no time
+    /// decay and only resets on a fully completed sign-in. Issuing a challenge sets a
+    /// <c>ValidationError</c> on purpose — it is step one of two, not a failure — so without
+    /// this, five *abandoned* sign-ins (code never arrived, browser closed) lock the account
+    /// out having never involved a wrong password or a wrong code.
+    /// </para>
+    /// <para>
+    /// Zeroing rather than decrementing is deliberate: XAF skips the increment entirely when
+    /// the counter is negative, so leaving -1 to "cancel" the increment would permanently
+    /// exempt the user from lockout. Zeroing makes every challenge leave the counter at
+    /// exactly 1, so abandoned attempts cannot accumulate, while wrong codes still climb
+    /// 2, 3, 4, 5 and lock out normally. Clearing earlier wrong-password strikes once the
+    /// correct password has been supplied is the same policy XAF itself applies on success.
+    /// </para>
+    /// </summary>
+    private static void ClearAccessFailedCount(object user) {
+        // A negative count is XAF's "lockout does not apply to this user" sentinel — leave it.
+        if(user is ISecurityUserLockout { AccessFailedCount: > 0 } lockoutUser) {
+            // The same instance, in the same Object Space, that XAF is about to increment and
+            // commit — so this rides along on that commit rather than needing one of its own.
+            lockoutUser.AccessFailedCount = 0;
         }
     }
 

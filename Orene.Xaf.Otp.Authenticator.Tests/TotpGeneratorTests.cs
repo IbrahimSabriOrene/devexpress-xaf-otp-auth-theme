@@ -1,8 +1,8 @@
 using System.Text;
-using DevexpressXAFBlazorOtp.Authenticator.Totp;
+using Orene.Xaf.Otp.Authenticator.Totp;
 using Xunit;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.Tests;
+namespace Orene.Xaf.Otp.Authenticator.Tests;
 
 // Verifies TotpGenerator against the official RFC 6238 Appendix B test vectors
 // (https://www.rfc-editor.org/rfc/rfc6238#appendix-B), which use the 20-byte ASCII

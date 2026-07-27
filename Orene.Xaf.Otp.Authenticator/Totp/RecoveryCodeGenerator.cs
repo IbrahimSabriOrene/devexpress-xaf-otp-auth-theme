@@ -1,9 +1,10 @@
 using System.Security.Cryptography;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.Totp;
+namespace Orene.Xaf.Otp.Authenticator.Totp;
 
 public static class RecoveryCodeGenerator {
-    // Avoids visually ambiguous characters (0/O, 1/I/L).
+    // Avoids the characters users most often mistype when reading a code off paper: 0/O and
+    // 1/I. L is kept, which keeps the alphabet at 32 symbols.
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private const int SegmentLength = 5;
     private const int SegmentCount = 2;

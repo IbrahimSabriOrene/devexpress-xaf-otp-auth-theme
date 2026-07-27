@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.Totp;
+namespace Orene.Xaf.Otp.Authenticator.Totp;
 
 public static class TotpSecretGenerator {
     // 160-bit secret, the size RFC 4226 recommends for HMAC-SHA1-based codes.

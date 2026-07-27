@@ -5,13 +5,14 @@ using DevExpress.ExpressApp.Blazor.ApplicationBuilder;
 using DevExpress.ExpressApp.Blazor.Services;
 using DevExpress.Persistent.Base;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.EntityFrameworkCore;
 using DevexpressXAFBlazorOtp.Blazor.Server.Services;
 using DevExpress.Persistent.BaseImpl.EF.PermissionPolicy;
 using DevExpress.ExpressApp.MultiTenancy;
 using Microsoft.Extensions.DependencyInjection;
-using DevexpressXAFBlazorOtp.Authenticator;
+using Orene.Xaf.Otp.Authenticator;
 using Orene.Xaf.Otp;
 using Orene.Xaf.Otp.EmailSms;
 
@@ -33,10 +34,43 @@ public class Startup {
         options.UseNpgsql(connectionString);
     }
 
+    /// <summary>
+    /// Pins the Data Protection key ring to disk.
+    /// <para>
+    /// Not optional once the authenticator factor is in use. Every
+    /// <c>UserTotpCredential.EncryptedSecret</c> is encrypted with these keys, and the default
+    /// key ring is derived from the content root and regenerated when it cannot be found. A
+    /// container without a mounted volume, a redeployment to a new path, or a second instance
+    /// behind a load balancer therefore produces a key ring that cannot decrypt what the last
+    /// one wrote — and the failure surfaces as every enrolled user being unable to sign in,
+    /// with no error that points at key management.
+    /// </para>
+    /// <para>
+    /// <see cref="DataProtectionBuilderExtensions.SetApplicationName"/> matters for the same
+    /// reason: the application name is mixed into key derivation, and its default is the
+    /// content root path, so leaving it out re-introduces the dependency on where the
+    /// application happens to be deployed.
+    /// </para>
+    /// </summary>
+    private void ConfigureDataProtection(IServiceCollection services) {
+        // ponytail: file system key ring, adequate for a single host or a shared volume.
+        // Move to PersistKeysToDbContext (Microsoft.AspNetCore.DataProtection.EntityFrameworkCore)
+        // or a blob/vault provider when instances no longer share a filesystem.
+        string keyRingPath = Configuration["DataProtection:KeyRingPath"]
+            ?? Path.Combine(AppContext.BaseDirectory, "data-protection-keys");
+        Directory.CreateDirectory(keyRingPath);
+
+        services.AddDataProtection()
+            .PersistKeysToFileSystem(new DirectoryInfo(keyRingPath))
+            .SetApplicationName("DevexpressXAFBlazorOtp");
+    }
+
     // This method gets called by the runtime. Use this method to add services to the container.
     // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
     public void ConfigureServices(IServiceCollection services) {
         services.AddSingleton(typeof(Microsoft.AspNetCore.SignalR.HubConnectionHandler<>), typeof(ProxyHubConnectionHandler<>));
+
+        ConfigureDataProtection(services);
 
         services.AddRazorPages();
         services.AddServerSideBlazor();

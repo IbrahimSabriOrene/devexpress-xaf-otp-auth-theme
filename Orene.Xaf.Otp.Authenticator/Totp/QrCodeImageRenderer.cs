@@ -4,7 +4,7 @@ using DevExpress.XtraPrinting;
 using DevExpress.XtraPrinting.BarCode;
 using DevExpress.XtraReports.UI;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.Totp;
+namespace Orene.Xaf.Otp.Authenticator.Totp;
 
 // Renders a QR code to PNG using DevExpress's own barcode engine (XRBarCode +
 // QRCodeGenerator, normally used inside XtraReports) instead of a third-party QR library,

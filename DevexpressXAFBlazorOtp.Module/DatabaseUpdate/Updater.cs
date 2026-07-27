@@ -10,6 +10,7 @@ using DevExpress.Persistent.BaseImpl.EF;
 using DevExpress.Persistent.BaseImpl.EF.MultiTenancy;
 using DevExpress.Persistent.BaseImpl.EF.PermissionPolicy;
 using DevexpressXAFBlazorOtp.Module.BusinessObjects;
+using Orene.Xaf.Otp.Authenticator.BusinessObjects;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -131,6 +132,19 @@ public class Updater : ModuleUpdater {
             defaultRole.AddObjectPermission<ModelDifferenceAspect>(SecurityOperations.ReadWriteAccess, "Owner.UserId = ToStr(CurrentUserId())", SecurityPermissionState.Allow);
             defaultRole.AddTypePermissionsRecursively<ModelDifference>(SecurityOperations.Create, SecurityPermissionState.Allow);
             defaultRole.AddTypePermissionsRecursively<ModelDifferenceAspect>(SecurityOperations.Create, SecurityPermissionState.Allow);
+
+            // Self-service authenticator enrollment. Without these a non-administrative user
+            // gets the "Set Up Authenticator App" action and a silent failure behind it: the
+            // role denies by default, so the secured Object Space refuses the rows the action
+            // has to write. Create is granted at type level because an object-level rule cannot
+            // scope a row that does not exist yet; every other operation is scoped to the
+            // signed-in user's own rows, so one user can never read or clear another's.
+            defaultRole.AddTypePermissionsRecursively<UserTotpCredential>(SecurityOperations.Create, SecurityPermissionState.Allow);
+            defaultRole.AddObjectPermissionFromLambda<UserTotpCredential>(SecurityOperations.CRUDAccess, c => c.UserId == (Guid)CurrentUserIdOperator.CurrentUserId(), SecurityPermissionState.Allow);
+            defaultRole.AddTypePermissionsRecursively<UserTotpRecoveryCode>(SecurityOperations.Create, SecurityPermissionState.Allow);
+            defaultRole.AddObjectPermissionFromLambda<UserTotpRecoveryCode>(SecurityOperations.CRUDAccess, c => c.UserId == (Guid)CurrentUserIdOperator.CurrentUserId(), SecurityPermissionState.Allow);
+            // The enrollment flow flips OtpType on the user's own record as its last step.
+            defaultRole.AddMemberPermissionFromLambda<ApplicationUser>(SecurityOperations.Write, nameof(ApplicationUser.OtpType), cm => cm.ID == (Guid)CurrentUserIdOperator.CurrentUserId(), SecurityPermissionState.Allow);
         }
         return defaultRole;
     }

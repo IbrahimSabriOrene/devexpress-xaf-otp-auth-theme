@@ -36,7 +36,7 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\DevexpressXAFBlazorOtp.Authenticator\DevexpressXAFBlazorOtp.Authenticator.csproj" />
+    <ProjectReference Include="..\Orene.Xaf.Otp.Authenticator\Orene.Xaf.Otp.Authenticator.csproj" />
     <ProjectReference Include="..\Orene.Xaf.Otp.EmailSms\Orene.Xaf.Otp.EmailSms.csproj" />
   </ItemGroup>
 </Project>

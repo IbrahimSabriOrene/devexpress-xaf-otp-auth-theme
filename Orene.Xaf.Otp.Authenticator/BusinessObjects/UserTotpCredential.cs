@@ -1,12 +1,18 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.BusinessObjects;
+namespace Orene.Xaf.Otp.Authenticator.BusinessObjects;
 
 // One confirmed TOTP enrollment per user. UserId is a bare Guid (no navigation property /
-// FK to ApplicationUser) by design: ApplicationUser lives in DevexpressXAFBlazorOtp.Module,
-// which references this project, so a reference the other way would be circular. This
-// mirrors how DevexpressXAFBlazorOtp.Module.BusinessObjects.TwoFactorAuth links to the user.
+// FK to the user class) by design: this package cannot reference the consuming application's
+// user type, and requiring a base class in order to get a foreign key would defeat the point
+// of IOtpUser being a capability interface. Same shape as Orene.Xaf.Otp.EmailSms.TwoFactorAuth.
+//
+// The table name is pinned so that the package rename this type went through (it shipped as
+// DevexpressXAFBlazorOtp.Authenticator) cannot orphan an existing schema. EF Core would
+// otherwise take the name from whatever the host calls its DbSet property.
+[Table("UserTotpCredentials")]
 public class UserTotpCredential {
     [Browsable(false)]
     public virtual Guid ID { get; protected set; }

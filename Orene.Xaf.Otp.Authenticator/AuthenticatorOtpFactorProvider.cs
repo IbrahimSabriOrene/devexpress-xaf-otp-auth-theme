@@ -1,11 +1,11 @@
 using DevExpress.ExpressApp;
-using DevexpressXAFBlazorOtp.Authenticator.BusinessObjects;
-using DevexpressXAFBlazorOtp.Authenticator.Totp;
+using Orene.Xaf.Otp.Authenticator.BusinessObjects;
+using Orene.Xaf.Otp.Authenticator.Totp;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Orene.Xaf.Otp;
 
-namespace DevexpressXAFBlazorOtp.Authenticator;
+namespace Orene.Xaf.Otp.Authenticator;
 
 /// <summary>
 /// Authenticator-app (TOTP) second factor. Unlike a delivered code there is nothing to send:
@@ -60,12 +60,21 @@ public sealed class AuthenticatorOtpFactorProvider : IOtpFactorProvider {
             }
         }
 
-        // Not a valid TOTP code — it may still be one of the one-time recovery codes.
+        // Not a valid TOTP code — it may still be one of the one-time recovery codes, unless
+        // it is shaped like a TOTP code, in which case it cannot be one and the (expensive)
+        // lookup below is skipped. Recovery codes are two five-character groups drawn from an
+        // alphabet with no 0 or 1, so a bare six-digit string is never one of them. Without
+        // this, every mistyped TOTP code costs one PBKDF2 verification per unused recovery
+        // code — ten times 100,000 iterations — turning wrong guesses into free CPU load.
+        if(LooksLikeTotpCode(code)) {
+            return OtpVerificationResult.Fail("The verification code is invalid or has expired.");
+        }
+
         using(var recoveryObjectSpace = factory.CreateNonSecuredObjectSpace(typeof(UserTotpRecoveryCode))) {
             var match = recoveryObjectSpace.GetObjectsQuery<UserTotpRecoveryCode>()
                 .Where(c => c.UserId == context.UserId && !c.IsUsed)
                 .AsEnumerable()
-                .FirstOrDefault(c => RecoveryCodeHasher.Verify(code, c.CodeHash));
+                .FirstOrDefault(c => OtpSecretHasher.Verify(code, c.CodeHash));
 
             if(match != null) {
                 match.IsUsed = true;
@@ -76,5 +85,12 @@ public sealed class AuthenticatorOtpFactorProvider : IOtpFactorProvider {
         }
 
         return OtpVerificationResult.Fail("The verification code is invalid or has expired.");
+    }
+
+    // Normalised the same way TotpGenerator.ValidateCode normalises, so that a code it would
+    // have accepted is never classified as a possible recovery code.
+    private static bool LooksLikeTotpCode(string code) {
+        var normalized = code.Trim().Replace(" ", string.Empty).Replace("-", string.Empty);
+        return normalized.Length == TotpGenerator.DefaultDigits && normalized.All(char.IsAsciiDigit);
     }
 }

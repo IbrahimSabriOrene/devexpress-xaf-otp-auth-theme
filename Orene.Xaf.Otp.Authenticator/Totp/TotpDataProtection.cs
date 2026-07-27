@@ -1,4 +1,4 @@
-namespace DevexpressXAFBlazorOtp.Authenticator.Totp;
+namespace Orene.Xaf.Otp.Authenticator.Totp;
 
 public static class TotpDataProtection {
     /// <summary>

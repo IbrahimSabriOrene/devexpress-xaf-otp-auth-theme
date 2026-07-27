@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace DevexpressXAFBlazorOtp.Authenticator.Totp;
+namespace Orene.Xaf.Otp.Authenticator.Totp;
 
 // RFC 4648 Base32 (no padding on output). Authenticator apps expect the shared
 // secret in Base32 for the otpauth:// URI and for manual entry.
