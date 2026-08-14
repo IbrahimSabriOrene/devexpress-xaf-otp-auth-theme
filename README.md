@@ -1,5 +1,7 @@
 # DevExpress XAF Blazor OTP + Custom Theme Sample
 
+# Hello, I won't be able to continue working on this project due to an increased workload at my primary job. So if anyone would like to continue on this project let me know via mail (ibrahimsabriorene@protonmail.com) or linkedln  https://www.linkedin.com/in/ibrahimorene/
+
 Two-step OTP (2FA) authentication for DevExpress XAF Blazor, plus a custom glass-style UI theme
 and Blazor-specific infrastructure fixes.
 
